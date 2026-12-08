@@ -450,10 +450,21 @@ public final class Settings extends Config {
   public boolean total = false;
 
   @Switch(
-      title = "Mining Fiesta 活动掉落",
+      title = "Mining Fiesta 活动掉落（手动）",
       description = "单独记录 Glossy Gemstone 和 Refined Mineral。只在开启期间累计活动时长，关闭保留记录。两种物品都不进入普通矿量和收益。",
       category = "收益")
   public boolean fiesta = false;
+
+  @Switch(
+      title = "自动跟随 Cole",
+      description =
+          "开启后接管上方手动开关。Cole 在任或 SkyHanni 检测到 Mining Fiesta 特权时，自动显示并记录活动掉落。离任且特权结束后隐藏，保留记录。",
+      category = "收益")
+  public boolean autoCole = false;
+
+  boolean fiestaEnabled() {
+    return autoCole ? Hanni.coleActive() : fiesta;
+  }
 
   @Switch(
       title = "宝石与金属 · 横排精简",

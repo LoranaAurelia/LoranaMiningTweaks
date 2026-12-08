@@ -215,7 +215,7 @@ public final class Lmt implements ClientModInitializer {
             if (!ledger.paused) {
               ledger.elapsed += loading.elapsed;
               ledger.fiestaElapsed += loading.fiestaElapsed;
-              ledger.trackFiesta = cfg.fiesta;
+              ledger.trackFiesta = cfg.fiestaEnabled();
               ledger.lastActivity = loading.lastActivity;
               ledger.accounted = loading.accounted;
               ledger.fallbackAt = loading.fallbackAt;
@@ -256,8 +256,8 @@ public final class Lmt implements ClientModInitializer {
     if (!source.equals("SACKS")
         && !source.equals("PRISTINE")
         && (!source.equals("INVENTORY_BASE") || Screens.get() != null)) return;
-    if (Ledger.special(id) && !cfg.fiesta) return;
-    ledger.trackFiesta = cfg.fiesta;
+    if (Ledger.special(id) && !cfg.fiestaEnabled()) return;
+    ledger.trackFiesta = cfg.fiestaEnabled();
     if (mining.values().stream().noneMatch(last -> t - last <= 12000)) {
       ledger.fallback(t, cfg.idleSeconds);
     }
@@ -352,12 +352,12 @@ public final class Lmt implements ClientModInitializer {
     IncomeHud.sum = cfg.total ? Ledger.coins(Ledger.rate(total, sample)) : "";
     var specials = new ArrayList<Ledger.Column>();
     var eventQuotes = new LinkedHashMap<String, Ledger.Sale>();
-    if (cfg.fiesta || !ledger.fiestaItems.isEmpty())
+    if (cfg.fiestaEnabled() || !ledger.fiestaItems.isEmpty())
       for (String id : Ledger.SPECIAL) {
         double q = quotes == null ? Double.NaN : quotes.quote(id, offer);
         var sale = Ledger.sale(id, q, tax, offer);
         eventQuotes.put(id, sale);
-        if (cfg.fiesta) {
+        if (cfg.fiestaEnabled()) {
           var shown = ledger.hudSale(id, sale);
           venues.put(id, Ledger.coins(shown.best()));
           specials.add(ledger.fiestaColumn(id, shown.best(), ledger.hudTime(cfg.receiptHud, true)));

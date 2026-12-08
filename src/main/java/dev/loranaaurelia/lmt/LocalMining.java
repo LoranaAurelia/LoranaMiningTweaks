@@ -134,7 +134,7 @@ public final class LocalMining {
     if (!Lmt.collecting()
         || Lmt.ledger.paused
         || Lmt.session == null
-        || (Lmt.cfg.dropSource == 1 && !Lmt.cfg.fiesta)) return;
+        || (Lmt.cfg.dropSource == 1 && !Lmt.cfg.fiestaEnabled())) return;
     var local = Lmt.local;
     int mode = Lmt.cfg.dropSource;
     if (local.lastMode != mode) {
@@ -166,7 +166,7 @@ public final class LocalMining {
         mode == 3,
         local.nextRough,
         (id, n) -> {
-          if (Ledger.special(id) ? Lmt.cfg.fiesta : mode != 1) Lmt.observe(id, n, "SACKS");
+          if (Ledger.special(id) ? Lmt.cfg.fiestaEnabled() : mode != 1) Lmt.observe(id, n, "SACKS");
         });
     local.nextRough = false;
   }
@@ -289,20 +289,22 @@ public final class LocalMining {
         && mc.hitResult instanceof BlockHitResult h
         && h.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) p = h.getBlockPos();
     observeTarget(mc, p, now);
-    int mode = Lmt.cfg.dropSource + (Lmt.cfg.fiesta ? 4 : 0);
-    if (mode != inventoryMode) {
-      // Changing the source or enabling Fiesta must not credit items already in the bag.
-      previous = null;
-      inventoryMode = mode;
-    }
-    Lmt.ledger.trackFiesta = Lmt.cfg.fiesta;
+    boolean fiesta = Lmt.cfg.fiestaEnabled();
+    int mode = Lmt.cfg.dropSource + (fiesta ? 4 : 0);
+    // Keep ordinary inventory deltas across a mayor change. Only establish a
+    // fresh baseline for special items already present when tracking starts.
+    boolean entering = inventoryMode >= 0 && inventoryMode < 4 && fiesta;
+    boolean changed = mode != inventoryMode;
+    if (inventoryMode < 0 || inventoryMode % 4 != mode % 4) previous = null;
+    inventoryMode = mode;
     Lmt.ledger.advance(now, Lmt.cfg.idleSeconds);
-    if (((Lmt.cfg.dropSource == 0 || Lmt.cfg.dropSource == 3) && !Lmt.cfg.fiesta)
+    Lmt.ledger.trackFiesta = fiesta;
+    if (((Lmt.cfg.dropSource == 0 || Lmt.cfg.dropSource == 3) && !fiesta)
         || Screens.get() != null) {
       previous = null;
       return;
     }
-    if (previous != null && Lmt.ticks % 4 != 0) return;
+    if (!changed && previous != null && Lmt.ticks % 4 != 0) return;
     var current = new HashMap<String, Long>();
     for (int i = 0; i < 36; i++) {
       var stack = mc.player.getInventory().getItem(i);
@@ -315,7 +317,7 @@ public final class LocalMining {
       var drop = Ledger.parse(ids[i], stack.getCount());
       if (drop != null
           && (Ledger.special(drop.ore())
-              ? Lmt.cfg.fiesta
+              ? fiesta
               : Lmt.cfg.dropSource == 1 || Lmt.cfg.dropSource == 2))
         current.merge(drop.ore(), drop.amount(), Long::sum);
     }
@@ -323,6 +325,7 @@ public final class LocalMining {
     if (previous != null)
       for (var e : current.entrySet()) {
         String k = e.getKey();
+        if (entering && Ledger.special(k)) continue;
         long gain = e.getValue() - previous.getOrDefault(k, 0L);
         if (gain > 0 && gain <= Integer.MAX_VALUE)
           Lmt.observe(

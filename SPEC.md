@@ -1,6 +1,6 @@
 # Lorana's Mining Tweaks · 实现规格
 
-**规格 1.24 · 2026-12-08 · Alpha 24**
+**规格 1.25 · 2026-12-08 · Alpha 25**
 
 ### 当前实现基线
 
@@ -61,6 +61,10 @@
 清空收益可在「常用 → 本次收益」或「收益 → 清空本次统计」点击清零，确认后生效。快捷命令为 `/lmt reset`，别名不可用时用 `/loranamt reset`。
 
 ### 勘察和准备
+
+### Alpha 25 · 自动跟随 Cole
+
+在 OneConfig → 收益中打开「自动跟随 Cole」。它会接管手动开关，在 Cole 任期内显示并统计 Glossy Gemstone 和 Refined Mineral。其他市长期间，若 SkyHanni 标记 Mining Fiesta 特权生效，也会开启。候选人不算，不要求正处于活动时段。状态结束后隐藏并停止累计活动时间，保留本场记录。关闭自动模式后沿用之前的手动选择。默认关闭，依赖 SkyHanni 的本地选举信息。
 
 ### Alpha 24 · 方块上方的站名
 

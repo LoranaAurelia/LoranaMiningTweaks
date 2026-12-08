@@ -27,7 +27,7 @@ public final class IncomeHud extends Hud {
     return HudManager.isPreviewing(this)
         || Lmt.collecting()
             && Lmt.cfg.income
-            && (waiting || !columns.isEmpty() || Lmt.cfg.fiesta && !specials.isEmpty());
+            && (waiting || !columns.isEmpty() || Lmt.cfg.fiestaEnabled() && !specials.isEmpty());
   }
 
   static volatile Map<String, String> unitPrices = Map.of();
@@ -143,14 +143,14 @@ public final class IncomeHud extends Hud {
             metalVenue,
             preview ? "72.00m" : gemTotal,
             metalTotal,
-            cfg != null && cfg.fiesta
+            cfg != null && cfg.fiestaEnabled()
                 ? (preview
                     ? List.of(
                         new Ledger.Column("GLOSSY_GEMSTONE", "40.00", "1", "32.80m", "820.00k"),
                         new Ledger.Column("REFINED_MINERAL", "0.00", "0", "0.00", "0.00"))
                     : specials)
                 : List.of(),
-            cfg != null && cfg.fiesta
+            cfg != null && cfg.fiestaEnabled()
                 ? (preview
                     ? "1m30s"
                     : String.format(
@@ -159,7 +159,7 @@ public final class IncomeHud extends Hud {
                         Lmt.ledger.fiestaElapsed / 60000,
                         Lmt.ledger.fiestaElapsed / 1000 % 60))
                 : "",
-            cfg != null && (cfg.total || cfg.fiesta),
+            cfg != null && (cfg.total || cfg.fiestaEnabled()),
             cfg == null || cfg.iconOreRows,
             cfg == null || cfg.compactFiesta,
             Math.max(

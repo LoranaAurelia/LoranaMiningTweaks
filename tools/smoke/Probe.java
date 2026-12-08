@@ -79,6 +79,39 @@ public final class Probe implements ClientModInitializer {
   boolean creating;
 
   // Only inside the disposable offline test instance. Restore the original map immediately.
+  static void coleFixture() throws Exception {
+    var field = at.hannibal2.skyhanni.data.ElectionApi.class.getDeclaredField("currentMayor");
+    field.setAccessible(true);
+    var old = field.get(null);
+    var perk = at.hannibal2.skyhanni.data.Perk.MINING_FIESTA;
+    boolean active = perk.isActive(), manual = Lmt.cfg.fiesta, auto = Lmt.cfg.autoCole;
+    try {
+      check(!auto, "auto Cole must be opt-in");
+      Lmt.cfg.autoCole = true;
+      Lmt.cfg.fiesta = false;
+      field.set(null, at.hannibal2.skyhanni.data.ElectionCandidate.COLE);
+      perk.setActive(false);
+      check(Lmt.cfg.fiestaEnabled(), "Cole term");
+      field.set(null, at.hannibal2.skyhanni.data.ElectionCandidate.DIANA);
+      check(!Lmt.cfg.fiestaEnabled(), "Cole left");
+      perk.setActive(true);
+      check(Lmt.cfg.fiestaEnabled(), "active Fiesta perk");
+      Lmt.cfg.autoCole = false;
+      check(!Lmt.cfg.fiestaEnabled(), "restore manual off");
+      Lmt.cfg.fiesta = true;
+      perk.setActive(false);
+      check(Lmt.cfg.fiestaEnabled(), "manual on");
+      Lmt.cfg.autoCole = true;
+      check(!Lmt.cfg.fiestaEnabled() && Lmt.cfg.fiesta, "auto overrides without erasing manual on");
+      trace("Cole term, perk, expiry and manual override passed");
+    } finally {
+      field.set(null, old);
+      perk.setActive(active);
+      Lmt.cfg.fiesta = manual;
+      Lmt.cfg.autoCole = auto;
+    }
+  }
+
   static void quoteFixture() throws Exception {
     var fetcher = HypixelBazaarFetcher.INSTANCE;
     var old = fetcher.getLatestProductInformation();
@@ -294,6 +327,7 @@ public final class Probe implements ClientModInitializer {
                       + " cold quote="
                       + Lmt.hanni.quote("FLAWLESS_TOPAZ_GEM"));
               quoteFixture();
+              coleFixture();
               var tree = Lmt.cfg.getTree();
               check(tree != null, "no config");
               int n = 0;

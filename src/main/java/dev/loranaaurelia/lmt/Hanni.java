@@ -9,6 +9,17 @@ import java.util.*;
 
 /** Kotlin value-class mangling is isolated here and resolved once at startup. */
 public final class Hanni {
+  // SkyHanni maintains these in memory, including changes during a lobby.
+  // A candidate in the election list does not qualify.
+  static boolean coleActive() {
+    try {
+      return at.hannibal2.skyhanni.data.ElectionCandidate.COLE.isActive()
+          || at.hannibal2.skyhanni.data.Perk.MINING_FIESTA.isActive();
+    } catch (RuntimeException | LinkageError unavailable) {
+      return false;
+    }
+  }
+
   static Ores.Zone zone() {
     try {
       var location = at.hannibal2.skyhanni.api.hypixelapi.HypixelLocationApi.INSTANCE;

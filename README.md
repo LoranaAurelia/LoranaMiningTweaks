@@ -1,6 +1,6 @@
 # Lorana’s Mining Tweaks
 
-Fabric 客户端 · 0.1.0 Alpha 24 · 中文设置 · Java 25
+Fabric 客户端 · 0.1.0 Alpha 25 · 中文设置 · Java 25
 
 [下载最新版本](https://github.com/LoranaAurelia/LoranaMiningTweaks/releases/latest) · [桃枝矿路台](https://skb-mining-route.xuetao.host/)
 
@@ -77,6 +77,10 @@ OneConfig → 引导 → 宝石 / 矿石可逐项选择 12 种宝石、秘银、
 4. 可从任意站开始。离路线较远时先指向接入点。若站位识别有误，用 `/loranamt station 站号` 指定当前站，或用 `station auto` 恢复自动识别。
 
 ### 勘察和准备
+
+### Alpha 25 · 自动跟随 Cole
+
+在 OneConfig → 收益中打开「自动跟随 Cole」。它会接管手动开关，在 Cole 任期内显示并统计 Glossy Gemstone 和 Refined Mineral。其他市长期间，若 SkyHanni 标记 Mining Fiesta 特权生效，也会开启。候选人不算，不要求正处于活动时段。状态结束后隐藏并停止累计活动时间，保留本场记录。关闭自动模式后沿用之前的手动选择。默认关闭，依赖 SkyHanni 的本地选举信息。
 
 ### Alpha 24 · 方块上方的站名
 
