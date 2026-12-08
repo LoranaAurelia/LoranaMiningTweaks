@@ -1,4 +1,4 @@
-# 0.1.0-alpha.24 客户端验收
+# 0.1.0-alpha.25 客户端验收
 
 Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1.3。每次使用独立游戏目录，仅列出与交付 JAR 逐字节相同且已通过的组合。
 
@@ -13,6 +13,10 @@ Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1
 ### 方块标签（Alpha 24）
 
 26.2 OpenGL，240 FPS 上限，四阶段各一次。Alpha 23 与 24 的帧时间中位数都约为 4.18 ms，P99 分别为 6.78–6.95 ms 和 6.72–6.92 ms。没有明显的整帧提速。另与 LumenESP 1.4.8 同时加载并持续转头，观察到 770 次跨采样复用同一文字布局，仍有两帧超过 33 ms，最慢 154.86 ms。无法从单次测试确定长帧原因。
+
+### 自动跟随 Cole
+
+隔离客户端模拟 Cole 在任、离任、其他市长期间的 Mining Fiesta 特权，以及恢复手动设置。检测使用 SkyHanni 本地状态，未连接实际选举服务器。
 
 ### 到账刷新
 

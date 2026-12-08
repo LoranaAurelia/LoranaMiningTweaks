@@ -20,6 +20,7 @@ import org.polyfrost.oneconfig.api.hud.v1.HudManager;
 
 public final class Probe implements ClientModInitializer {
   int tick, worldTicks;
+  int titleReturns;
   long dugHint = Planner.NONE;
   long firstElapsed, overrideBlock;
 
@@ -427,6 +428,15 @@ public final class Probe implements ClientModInitializer {
               check(Lmt.fetching.isEmpty(), "typing initiated download");
             }
             if (tick == 75) {
+              // Startup can finish installing the vanilla title screen after the
+              // probe opened import. Retry that specific transition only.
+              if (Screens.get() instanceof net.minecraft.client.gui.screens.TitleScreen
+                  && titleReturns++ < 2) {
+                trace("Startup returned to title, reopening import");
+                tick = 64;
+                return;
+              }
+              check(Screens.get() instanceof ImportScreen, "import screen did not stay open");
               var screen = (ImportScreen) Screens.get();
               trace("import screen=" + screen.children().size());
               shot(mc);
