@@ -1,0 +1,36 @@
+name: Mod Build
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verify dependencies and build all Minecraft targets
+        run: |
+          python3 tools/deps.py
+          java -cp gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon buildAllSupported :mc26_1:patchClasspath
+          python3 tools/patches.py
+          python3 tools/package.py
+          cd build/libs
+          sha256sum loranamt-*+mc26.jar > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: loranamt
+          path: |
+            build/libs/loranamt-*+mc26.jar
+            build/libs/SHA256SUMS.txt
+          if-no-files-found: error
