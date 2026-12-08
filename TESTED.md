@@ -1,4 +1,4 @@
-# 0.1.0-alpha.25 客户端验收
+# 0.1.0-alpha.26 客户端验收
 
 Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1.3。每次使用独立游戏目录，仅列出与交付 JAR 逐字节相同且已通过的组合。
 
