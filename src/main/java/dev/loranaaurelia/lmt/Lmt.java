@@ -141,6 +141,7 @@ public final class Lmt implements ClientModInitializer {
   public void onInitializeClient() {
     cfg = new Settings();
     HudManager.register(new IncomeHud(), library.configId);
+    HudManager.register(new TpsHud(), library.configId);
     Overlay.install(live);
     Commands.install();
     try {
@@ -365,8 +366,11 @@ public final class Lmt implements ClientModInitializer {
       }
     IncomeHud.fiestaSales = Map.copyOf(eventQuotes);
     IncomeHud.specials = List.copyOf(specials);
-    IncomeHud.gemTotal = Ledger.coins(Ledger.rate(ledger.subtotal(false, values), sample));
-    IncomeHud.metalTotal = Ledger.coins(Ledger.rate(ledger.subtotal(true, values), sample));
+    double gemMade = ledger.subtotal(false, values), metalMade = ledger.subtotal(true, values);
+    IncomeHud.gemMade = Ledger.coins(gemMade);
+    IncomeHud.metalMade = Ledger.coins(metalMade);
+    IncomeHud.gemTotal = Ledger.coins(Ledger.rate(gemMade, sample));
+    IncomeHud.metalTotal = Ledger.coins(Ledger.rate(metalMade, sample));
     IncomeHud.unitPrices = Map.copyOf(venues);
     IncomeHud.age =
         ledger.age(System.currentTimeMillis()) + (ledger.legacyPositiveOnly ? " · old data" : "");
@@ -410,6 +414,7 @@ public final class Lmt implements ClientModInitializer {
         !cfg.enabled || client.player == null || client.level == null
             ? Ores.Zone.OFF
             : Hanni.zone();
+    LobbyTps.bind(client, cfg.enabled && cfg.tpsHud && current != Ores.Zone.OFF);
     if (level != client.level || current != zone) {
       if (zone != Ores.Zone.OFF) save();
       zone = current;

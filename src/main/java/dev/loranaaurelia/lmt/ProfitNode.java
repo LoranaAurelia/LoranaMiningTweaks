@@ -72,7 +72,12 @@ final class ProfitNode extends PolyNode {
   private static final int MUTED = 0xffbcb8ce, GOLD = 0xffffd779, MINT = 0xff95e0c3;
 
   private record Section(
-      String title, String unit, List<Ledger.Column> columns, String total, boolean event) {}
+      String title,
+      String unit,
+      List<Ledger.Column> columns,
+      String total,
+      String made,
+      boolean event) {}
 
   private String price(Ledger.Column c) {
     return table.unitPrices().getOrDefault(c.ore(), "—");
@@ -136,10 +141,11 @@ final class ProfitNode extends PolyNode {
                     : (table.fine() ? "Fine" : "Flawless") + table.gemVenue(),
                 cols,
                 table.totals() ? (metal ? table.metalTotal() : table.gemTotal()) : "",
+                metal ? table.metalMade() : table.gemMade(),
                 false));
     }
     if (!table.specials().isEmpty())
-      list.add(new Section("Mining Fiesta", table.fiestaTime(), table.specials(), "", true));
+      list.add(new Section("Mining Fiesta", table.fiestaTime(), table.specials(), "", "", true));
     return list;
   }
 
@@ -215,6 +221,12 @@ final class ProfitNode extends PolyNode {
     }
   }
 
+  private void totals(Section g, float y, float end) {
+    put("Made", 0, y, MUTED, 1);
+    put(g.made(), w("Made", 1) + 5 * table.scale(), y, table.ink(), 1);
+    right("Total/h  " + g.total(), end, y, GOLD);
+  }
+
   private boolean compact(Section g) {
     return g.event() ? table.compactFiesta() : table.compactOres();
   }
@@ -263,8 +275,7 @@ final class ProfitNode extends PolyNode {
     if (!g.total().isEmpty()) {
       rule(y, end);
       y += 3 * s;
-      put("Total/h", 0, y, GOLD, 1);
-      right(g.total(), end, y, GOLD);
+      totals(g, y, end);
       y += 10 * s;
     }
     return y;
@@ -315,8 +326,7 @@ final class ProfitNode extends PolyNode {
     if (!group.total().isEmpty()) {
       rule(y, end);
       y += 4 * s;
-      put("Total/h", 0, y, GOLD, 1);
-      right(group.total(), end, y, GOLD);
+      totals(group, y, end);
       y += 10 * s;
     }
     return y;
@@ -342,7 +352,10 @@ final class ProfitNode extends PolyNode {
         int columns = 1;
         for (var g : groups) {
           end = Math.max(end, w(g.title(), 1) + 12 * s + w(g.unit(), 1));
-          end = Math.max(end, w("Total/h", 1) + 8 * s + w(g.total(), 1));
+          if (!g.total().isEmpty())
+            end =
+                Math.max(
+                    end, w("Made", 1) + w(g.made(), 1) + w("Total/h  " + g.total(), 1) + 18 * s);
           if (compact(g)) continue;
           columns = Math.max(columns, Math.min(4, g.columns().size()));
           for (var c : g.columns()) cell = Math.max(cell, columnWidth(c, g.event()));

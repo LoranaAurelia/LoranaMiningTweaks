@@ -433,6 +433,13 @@ public final class Probe implements ClientModInitializer {
                 check(
                     "profitLink".equals(tree.map.keySet().iterator().next()),
                     "profit link must be first");
+                check(
+                    "quickReset"
+                        .equals(tree.map.keySet().stream().skip(1).findFirst().orElseThrow()),
+                    "reset must follow profit");
+                check(
+                    HudManager.instances().stream().anyMatch(h -> h instanceof TpsHud),
+                    "TPS HUD registration");
                 trace("Profit shortcut first");
                 ((Runnable) tree.get("profitLink").getMetadata("runnable")).run();
                 check("profit".equals(Lmt.commands.poll()), "profit link button");
@@ -462,7 +469,15 @@ public final class Probe implements ClientModInitializer {
               var screen = (ImportScreen) Screens.get();
               trace("import screen=" + screen.children().size());
               shot(mc);
-              check(screen.children().size() >= 9, "missing controls");
+              check(screen.children().size() >= 11, "missing controls");
+              for (String label : List.of("带行情选矿路", "重置收益"))
+                check(
+                    screen.children().stream()
+                        .anyMatch(
+                            c ->
+                                c instanceof net.minecraft.client.gui.components.Button b
+                                    && label.equals(b.getMessage().getString())),
+                    "missing " + label);
               int enter = Integer.getInteger("probe.enter", 257);
               check(screen.keyPressed(new KeyEvent(enter, enter, 0)), "Enter did not submit");
               check(!Lmt.fetching.isEmpty(), "no import started");
@@ -759,8 +774,13 @@ public final class Probe implements ClientModInitializer {
                         && IncomeHud.specials.getLast().made().equals("300.00k")
                         && IncomeHud.specials.getLast().mined().equals("3")
                         && IncomeHud.gemTotal.equals("99.68m")
+                        && IncomeHud.gemMade.equals("2.49m")
                         && !Lmt.ledger.totals.containsKey("GLOSSY_GEMSTONE"),
                     "fiesta separation");
+                check(
+                    LobbyTps.LIVE.graph(LobbyTps.now()).coverage() > 0,
+                    "no real time packets reached TPS HUD");
+                trace("Lobby TPS packets, both shortcuts and Made total passed");
                 trace("Fiesta counts, overlap, independent rate and gemstone subtotal passed");
                 trace("local sack to HUD, 3 percent filter, tax, Fine and offer passed");
               }
@@ -1677,7 +1697,8 @@ public final class Probe implements ClientModInitializer {
                 // the full tracer, its endpoint and the unfaded station name.
                 mc.player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)) - 38);
                 mc.player.setXRot(
-                    (float) -Math.toDegrees(Math.atan2(delta.y, Math.hypot(delta.x, delta.z))) + 15);
+                    (float) -Math.toDegrees(Math.atan2(delta.y, Math.hypot(delta.x, delta.z)))
+                        + 15);
               }
               if (worldTicks == 706) {
                 check(

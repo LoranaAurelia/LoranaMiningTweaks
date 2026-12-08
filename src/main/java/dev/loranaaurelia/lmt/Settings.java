@@ -152,12 +152,19 @@ public final class Settings extends Config {
       subcategory = "本次收益")
   public boolean income = true;
 
+  @Switch(
+      title = "大厅 TPS 监视器",
+      description = "矿区显示最近 60 秒的估算刻速，换厅清空。网络抖动也会影响读数。用 HUD 编辑器独立移动和缩放。",
+      category = "常用",
+      subcategory = "本次收益")
+  public boolean tpsHud = true;
+
   @Button(
       title = "清空本次收益统计",
       description = "确认后清空数量、金额和计时。保留路线和设置。",
       text = "清零",
       category = "常用",
-      subcategory = "本次收益")
+      subcategory = "快捷操作")
   public void quickReset() {
     reset();
   }
@@ -460,7 +467,7 @@ public final class Settings extends Config {
       subcategory = "估值")
   public boolean priceFine = false;
 
-  @Switch(title = "显示总时薪", description = "仅合计达到门槛或被指定的矿种。", category = "收益")
+  @Switch(title = "显示总时薪和累计收益", description = "仅合计达到门槛或被指定的矿种。", category = "收益")
   public boolean total = false;
 
   @Switch(
@@ -708,9 +715,10 @@ public final class Settings extends Config {
     // Tree.map is read-only. Reinsert the same nodes through the public API
     // to retain their values, callbacks and relative order.
     if (tree.get("profitLink") != null) {
-      for (String key : java.util.List.copyOf(tree.map.keySet())) {
-        if (!key.equals("profitLink")) tree.set(key, tree.remove(key));
-      }
+      var order = java.util.List.copyOf(tree.map.keySet());
+      if (tree.get("quickReset") != null) tree.set("quickReset", tree.remove("quickReset"));
+      for (String key : order)
+        if (!key.equals("profitLink") && !key.equals("quickReset")) tree.set(key, tree.remove(key));
     }
     if (reachStyleRevision >= 5) return;
     if (reachStyleRevision < 4) migrateBeforeFour();

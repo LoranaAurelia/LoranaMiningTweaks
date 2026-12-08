@@ -62,6 +62,7 @@ public final class IncomeHud extends Hud {
     return market;
   }
 
+  static volatile String gemMade = "", metalMade = "";
   static volatile String age = "—", gemTotal = "", metalTotal = "";
   static volatile List<Ledger.Column> specials = List.of();
   static volatile Map<String, Ledger.Sale> fiestaSales = Map.of();
@@ -77,6 +78,8 @@ public final class IncomeHud extends Hud {
       String metalVenue,
       String gemTotal,
       String metalTotal,
+      String gemMade,
+      String metalMade,
       List<Ledger.Column> specials,
       String fiestaTime,
       boolean totals,
@@ -143,6 +146,8 @@ public final class IncomeHud extends Hud {
             metalVenue,
             preview ? "72.00m" : gemTotal,
             metalTotal,
+            preview ? "1.80m" : gemMade,
+            metalMade,
             cfg != null && cfg.fiestaEnabled()
                 ? (preview
                     ? List.of(

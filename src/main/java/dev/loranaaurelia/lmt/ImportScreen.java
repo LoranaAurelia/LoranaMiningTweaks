@@ -51,7 +51,19 @@ final class ImportScreen extends Screen {
 
   @Override
   protected void init() {
-    int w = Math.min(292, width - 24), x = (width - w) / 2, y = Math.max(4, (height - 178) / 2);
+    int w = Math.min(292, width - 24), x = (width - w) / 2, y = Math.max(2, (height - 204) / 2);
+    int half = (w - 4) / 2;
+    button(
+        "带行情选矿路",
+        x,
+        y,
+        half,
+        () -> {
+          Screens.show(null);
+          Lmt.enqueue("profit");
+        });
+    button("重置收益", x + half + 4, y, w - half - 4, () -> Lmt.enqueue("reset"));
+    y += 26;
     addRenderableOnly(new StringWidget(x, y, w, 12, title, font));
     input = addRenderableWidget(new EditBox(font, x, y + 20, w, 22, Component.literal("六位矿路码")));
     input.setMaxLength(40);
@@ -80,7 +92,7 @@ final class ImportScreen extends Screen {
         addRenderableOnly(
             new MultiLineTextWidget(x, y + 104, Component.empty(), font)
                 .setMaxWidth(w)
-                .setMaxRows(Math.max(1, Math.min(4, (height - y - 137) / 10))));
+                .setMaxRows(Math.max(1, Math.min(4, (height - y - 132) / 10))));
     int bottom = Math.min(height - 25, y + 153), third = (w - 8) / 3;
     library = button("本地矿路", x, bottom, third, () -> Lmt.enqueue("list"));
     settings = button("OneConfig 设置", x + third + 4, bottom, third, () -> Lmt.enqueue("config"));
