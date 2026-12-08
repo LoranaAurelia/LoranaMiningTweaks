@@ -1,0 +1,11 @@
+pluginManagement { repositories { maven { url = 'https://maven.fabricmc.net/' }; gradlePluginPortal() } }
+rootProject.name = 'loranamt'
+def matrix = new groovy.json.JsonSlurper().parse(file('spec/targets.json'))
+def selected = providers.gradleProperty('game').orNull
+def lanes = matrix.active.findAll { !selected || it.id == selected }
+if (!lanes) throw new GradleException("Inactive game: $selected")
+lanes.each { lane ->
+    def name = 'mc' + lane.id.replace('.', '_')
+    include name
+    file(name).mkdirs()
+}

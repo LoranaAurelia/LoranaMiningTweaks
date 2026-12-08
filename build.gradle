@@ -1,0 +1,110 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.17.21' apply false }
+def targets = new groovy.json.JsonSlurper().parse(file('spec/targets.json')).active
+def dependenciesByGame = new groovy.json.JsonSlurper().parse(file('spec/dependency-candidates.json')).artifacts
+def releaseVersion = '0.1.0-alpha.21'
+subprojects { p ->
+    apply plugin: 'net.fabricmc.fabric-loom'
+    def lane = targets.find { 'mc' + it.id.replace('.', '_') == p.name }
+    def mc = lane.compile
+    version = "${releaseVersion}+mc$mc"
+    group = 'dev.loranaaurelia'
+    base.archivesName = 'loranamt'
+    repositories { maven { url = 'https://maven.fabricmc.net/' }; mavenCentral() }
+    loom { clientOnlyMinecraftJar() }
+    dependencies {
+        minecraft "com.mojang:minecraft:$mc"
+        implementation 'net.fabricmc:fabric-loader:0.20.1'
+        compileOnly fileTree(rootProject.file(".deps/$mc")) { include '*.jar' }
+    }
+    java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+    tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8'; options.release=25; options.compilerArgs += ['-proc:none'] }
+    sourceSets.main.java.srcDirs = [rootProject.file('src/main/java')]
+    sourceSets.main.resources.srcDirs = [rootProject.file('src/main/resources')]
+    sourceSets.create('replay') {
+        java.srcDirs = [rootProject.file('src/test/java')]
+        compileClasspath = files(sourceSets.main.output, configurations.compileClasspath)
+    }
+    processResources {
+        def vars=[v:version.toString(),games:groovy.json.JsonOutput.toJson(lane.test.collect{'='+it}),sh:dependenciesByGame.skyhanni[mc].version]
+        inputs.properties(vars)
+        filesMatching('fabric.mod.json') { filter { it.replace('"@games@"',vars.games).replace('@v@',vars.v).replace('@sh@',vars.sh) } }
+    }
+    tasks.register('replayTest', JavaExec) {
+        dependsOn replayClasses
+        classpath = files(sourceSets.replay.output,sourceSets.replay.compileClasspath)
+        if (providers.gradleProperty('waypointerTestJar').present) {
+            classpath += files(rootProject.file(providers.gradleProperty('waypointerTestJar').get()))
+            systemProperty 'lmt.testWaypointer','true'
+        }
+        inputs.dir(rootProject.file('src/main/resources/offline'))
+        mainClass = 'dev.loranaaurelia.lmt.Replay'
+        workingDir rootProject.projectDir
+        enableAssertions = true
+        jvmArgs '-XX:ActiveProcessorCount=2','-Xmx384m'
+    }
+    test.dependsOn replayTest
+    tasks.register('patchClasspath') {
+        doLast {
+            def path=layout.buildDirectory.file('patch-classpath.txt').get().asFile
+            path.parentFile.mkdirs()
+            path.setText(configurations.compileClasspath.asPath,'UTF-8')
+        }
+    }
+}
+tasks.register('buildAllSupported') { dependsOn subprojects.collect { it.tasks.named('build') } }
+
+// Publish exactly one mod. Fail closed if a future compiler or game API produces
+// distinct bytecode or resources. Never silently select one lane's implementation.
+def laneJars = subprojects.collect { it.tasks.named('jar') }
+def universal = tasks.register('universalJar') {
+    dependsOn laneJars
+    inputs.files(laneJars)
+    inputs.file('spec/targets.json')
+    def output = layout.buildDirectory.file("libs/loranamt-${releaseVersion}+mc26.jar")
+    outputs.file(output)
+    doLast {
+        if (laneJars.size() != targets.size()) throw new GradleException('Build universalJar without -Pgame')
+        def readEntries = { File file ->
+            def entries = new TreeMap<String,byte[]>()
+            new java.util.zip.ZipFile(file).withCloseable { zip ->
+                zip.entries().each { e ->
+                    if (!e.directory && e.name != 'META-INF/MANIFEST.MF') {
+                        if (entries.containsKey(e.name)) throw new GradleException("Duplicate entry: "+e.name)
+                        entries[e.name] = zip.getInputStream(e).bytes
+                    }
+                }
+            }
+            entries
+        }
+        def common = null
+        def metadata = null
+        laneJars.each { task ->
+            def entries = readEntries(task.get().archiveFile.get().asFile)
+            def mod = new groovy.json.JsonSlurper().parse(entries.remove('fabric.mod.json'))
+            mod.version = releaseVersion + '+mc26'
+            mod.depends.minecraft = targets.collectMany { it.test }.unique().sort().collect { '='+it }
+            // SkyHanni itself restricts each build to its matching Minecraft version.
+            mod.depends.skyhanni = '>=9.0.0'
+            if (common == null) { common = entries; metadata = mod }
+            if (metadata != mod || common.keySet()!=entries.keySet()) throw new GradleException("Different mod metadata or entries in "+task.name)
+            common.each { name, bytes ->
+                if (!java.util.Arrays.equals(bytes, entries[name])) throw new GradleException("Version adapter required for "+name)
+            }
+        }
+        common['fabric.mod.json'] = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)).getBytes('UTF-8')
+        common['META-INF/MANIFEST.MF'] = 'Manifest-Version: 1.0\r\n\r\n'.getBytes('UTF-8')
+        def dest=output.get().asFile
+        dest.parentFile.mkdirs()
+        new java.util.jar.JarOutputStream(new FileOutputStream(dest)).withCloseable { out ->
+            common.each { name,bytes ->
+                def entry = new java.util.jar.JarEntry(name)
+                entry.time=0L
+                out.putNextEntry(entry)
+                out.write(bytes)
+                out.closeEntry()
+            }
+        }
+        logger.lifecycle("Universal Fabric mod: "+dest)
+    }
+}
+if (subprojects.size()==targets.size()) tasks.named('buildAllSupported') { dependsOn universal }

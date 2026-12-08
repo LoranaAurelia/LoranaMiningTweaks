@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "primary": "26.2",
+  "active": [
+    {
+      "id": "26.2",
+      "compile": "26.2",
+      "test": [
+        "26.2"
+      ],
+      "native": [
+        "OpenGL",
+        "Vulkan"
+      ],
+      "optional": []
+    },
+    {
+      "id": "26.1",
+      "compile": "26.1",
+      "test": [
+        "26.1",
+        "26.1.1",
+        "26.1.2"
+      ],
+      "native": [
+        "OpenGL"
+      ],
+      "optional": [
+        "VulkanMod"
+      ]
+    },
+    {
+      "id": "26.3",
+      "compile": "26.3",
+      "test": [
+        "26.3"
+      ],
+      "native": [
+        "OpenGL",
+        "Vulkan"
+      ],
+      "optional": []
+    }
+  ],
+  "deferred": [
+    "26.4"
+  ]
+}

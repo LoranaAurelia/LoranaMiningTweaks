@@ -1,0 +1,7 @@
+{
+ "schemaVersion":1,"id":"loranamt","version":"@v@","name":"Lorana's Mining Tweaks",
+ "description":"Crystal Hollows routes, live mining guidance and per-ore income.",
+ "environment":"client","entrypoints":{"client":["dev.loranaaurelia.lmt.Lmt"]},
+ "mixins":["loranamt.mixins.json"],
+ "depends":{"minecraft":"@games@","java":">=25","fabricloader":">=0.20.1","fabric-api":"*","fabric-language-kotlin":"*","oneconfig":">=1.11.0","skyhanni":">=@sh@"}
+}

@@ -1,0 +1,10 @@
+.deps/
+.gradle/
+build/
+mc26_*/
+*.log
+__pycache__/
+run/
+logs/
+.run/
+.idea/

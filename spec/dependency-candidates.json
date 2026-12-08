@@ -1,0 +1,430 @@
+{
+  "checked": "2026-12-06",
+  "status": "Metadata snapshot only. Build scope comes exclusively from targets.json. No runtime verification.",
+  "java": 25,
+  "loader": "0.20.1",
+  "games": [
+    "26.1",
+    "26.1.1",
+    "26.1.2",
+    "26.2",
+    "26.3",
+    "26.4-rc-1",
+    "26.4"
+  ],
+  "artifacts": {
+    "fabric-api": {
+      "26.1": {
+        "version": "0.155.4+26.1.2",
+        "channel": "release",
+        "versionId": "1Tj1Vv5F",
+        "filename": "fabric-api-0.155.4+26.1.2.jar",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/1Tj1Vv5F/fabric-api-0.155.4%2B26.1.2.jar",
+        "sha512": "db6bf7e28e8f1fb26bcd17408f82f747f61556b77a4b2635aa67fb22815523dba1bdfd1e05d8be126c154a4dc3e9988ab56adbdf06481a7d3168289981e3c60b",
+        "requires": []
+      },
+      "26.1.1": {
+        "version": "0.155.4+26.1.2",
+        "channel": "release",
+        "versionId": "1Tj1Vv5F",
+        "filename": "fabric-api-0.155.4+26.1.2.jar",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/1Tj1Vv5F/fabric-api-0.155.4%2B26.1.2.jar",
+        "sha512": "db6bf7e28e8f1fb26bcd17408f82f747f61556b77a4b2635aa67fb22815523dba1bdfd1e05d8be126c154a4dc3e9988ab56adbdf06481a7d3168289981e3c60b",
+        "requires": []
+      },
+      "26.1.2": {
+        "version": "0.155.4+26.1.2",
+        "channel": "release",
+        "versionId": "1Tj1Vv5F",
+        "filename": "fabric-api-0.155.4+26.1.2.jar",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/1Tj1Vv5F/fabric-api-0.155.4%2B26.1.2.jar",
+        "sha512": "db6bf7e28e8f1fb26bcd17408f82f747f61556b77a4b2635aa67fb22815523dba1bdfd1e05d8be126c154a4dc3e9988ab56adbdf06481a7d3168289981e3c60b",
+        "requires": []
+      },
+      "26.2": {
+        "version": "0.161.1+26.2",
+        "channel": "release",
+        "versionId": "cSTVVyPF",
+        "filename": "fabric-api-0.161.1+26.2.jar",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/cSTVVyPF/fabric-api-0.161.1%2B26.2.jar",
+        "sha512": "621b358bee5b9ffd09d70f8a540d78a2383bd3accff0345b1adb9596ea6364fd55aa420ee7624375b2904423e0bcca71c7e5f5776c29fcc1bf8a7a0495b55444",
+        "requires": []
+      },
+      "26.3": {
+        "version": "0.168.0+26.3",
+        "channel": "release",
+        "versionId": "MkVuWdxf",
+        "filename": "fabric-api-0.168.0+26.3.jar",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar",
+        "sha512": "5637dc2caeb6b1c397340f8066b4ec3db442ba1b1a4801a10a8f76e9466b2fd7bae0da856fd7cc38d1f32d0b40d530e3e5b18395e4eb26f9f54c86089e771e21",
+        "requires": []
+      },
+      "26.4-rc-1": {
+        "version": "0.169.0+26.4",
+        "channel": "beta",
+        "versionId": "zOnQYoPu",
+        "filename": "fabric-api-0.169.0+26.4.jar",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/zOnQYoPu/fabric-api-0.169.0%2B26.4.jar",
+        "sha512": "9dbb1a928d47be9686d624409b639ae41ff4a365da5b71d66b9f16a2a5aa29cbe1f6cd77bfa94dd2d25117e21a5815b4cf62ecfcf56846bc0cbecd07cab59a7e",
+        "requires": []
+      },
+      "26.4": null
+    },
+    "fabric-language-kotlin": {
+      "26.1": {
+        "version": "1.14.4+kotlin.2.5.0",
+        "channel": "release",
+        "versionId": "5gm6MHc3",
+        "filename": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+        "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+        "requires": []
+      },
+      "26.1.1": {
+        "version": "1.14.4+kotlin.2.5.0",
+        "channel": "release",
+        "versionId": "5gm6MHc3",
+        "filename": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+        "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+        "requires": []
+      },
+      "26.1.2": {
+        "version": "1.14.4+kotlin.2.5.0",
+        "channel": "release",
+        "versionId": "5gm6MHc3",
+        "filename": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+        "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+        "requires": []
+      },
+      "26.2": {
+        "version": "1.14.4+kotlin.2.5.0",
+        "channel": "release",
+        "versionId": "5gm6MHc3",
+        "filename": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+        "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+        "requires": []
+      },
+      "26.3": {
+        "version": "1.14.4+kotlin.2.5.0",
+        "channel": "release",
+        "versionId": "5gm6MHc3",
+        "filename": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+        "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+        "requires": []
+      },
+      "26.4-rc-1": null,
+      "26.4": null
+    },
+    "oneconfig": {
+      "26.1": {
+        "version": "v1.11.0",
+        "channel": "release",
+        "versionId": "rygzwnCP",
+        "filename": "OneConfig-26.1-fabric-1.11.0.jar",
+        "url": "https://cdn.modrinth.com/data/AibBIVmj/versions/rygzwnCP/OneConfig-26.1-fabric-1.11.0.jar",
+        "sha512": "0515d52eb8e1efeb076175e95a0bc5f672ea2e8c971de98894a9789da9d1af62552a004d36aa0559a2d5ac09ea07a4d3cc5516c17cff5f3182ba3308e24eb294",
+        "requires": [
+          "P7dR8mSH",
+          "eHe8QhtD",
+          "Ha28R6CL"
+        ]
+      },
+      "26.1.1": {
+        "version": "v1.11.0",
+        "channel": "release",
+        "versionId": "rygzwnCP",
+        "filename": "OneConfig-26.1-fabric-1.11.0.jar",
+        "url": "https://cdn.modrinth.com/data/AibBIVmj/versions/rygzwnCP/OneConfig-26.1-fabric-1.11.0.jar",
+        "sha512": "0515d52eb8e1efeb076175e95a0bc5f672ea2e8c971de98894a9789da9d1af62552a004d36aa0559a2d5ac09ea07a4d3cc5516c17cff5f3182ba3308e24eb294",
+        "requires": [
+          "P7dR8mSH",
+          "eHe8QhtD",
+          "Ha28R6CL"
+        ]
+      },
+      "26.1.2": {
+        "version": "v1.11.0",
+        "channel": "release",
+        "versionId": "rygzwnCP",
+        "filename": "OneConfig-26.1-fabric-1.11.0.jar",
+        "url": "https://cdn.modrinth.com/data/AibBIVmj/versions/rygzwnCP/OneConfig-26.1-fabric-1.11.0.jar",
+        "sha512": "0515d52eb8e1efeb076175e95a0bc5f672ea2e8c971de98894a9789da9d1af62552a004d36aa0559a2d5ac09ea07a4d3cc5516c17cff5f3182ba3308e24eb294",
+        "requires": [
+          "P7dR8mSH",
+          "eHe8QhtD",
+          "Ha28R6CL"
+        ]
+      },
+      "26.2": {
+        "version": "v1.11.0",
+        "channel": "release",
+        "versionId": "7br1j3mt",
+        "filename": "OneConfig-26.2-fabric-1.11.0.jar",
+        "url": "https://cdn.modrinth.com/data/AibBIVmj/versions/7br1j3mt/OneConfig-26.2-fabric-1.11.0.jar",
+        "sha512": "c4c9bed3005f175eda542ca926a007453c5ada8a5335a18fc2f693f5054d2ed6a6667f7cc8173023c09aa658f1f57f1f8fa5387b95bc67ebfe44c315f8224626",
+        "requires": [
+          "eHe8QhtD",
+          "P7dR8mSH",
+          "Ha28R6CL"
+        ]
+      },
+      "26.3": {
+        "version": "v1.11.0",
+        "channel": "release",
+        "versionId": "3fwyMGQj",
+        "filename": "OneConfig-26.3-fabric-1.11.0.jar",
+        "url": "https://cdn.modrinth.com/data/AibBIVmj/versions/3fwyMGQj/OneConfig-26.3-fabric-1.11.0.jar",
+        "sha512": "1b2b416470e20387dbc9076b40ffda5580bceb645dcf2a18087ae4a4b3d3dcfb620df592b5f66365fd805fc0b1f64332d7b827c7e2231ee1ee492287881db3fc",
+        "requires": [
+          "P7dR8mSH",
+          "eHe8QhtD",
+          "Ha28R6CL"
+        ]
+      },
+      "26.4-rc-1": null,
+      "26.4": null
+    },
+    "skyhanni": {
+      "26.1": {
+        "version": "9.0.0",
+        "channel": "release",
+        "versionId": "FxKnACkb",
+        "filename": "SkyHanni-9.0.0-mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/FxKnACkb/SkyHanni-9.0.0-mc26.1.jar",
+        "sha512": "76beba37fcd7fec22cf63d95d9594cfe37a586df23e74aab5079daba477385582141d21b625c6a4b9256420807f3de1ad980279ac929fadf2d9080a549fe8ebf",
+        "requires": [
+          "P7dR8mSH",
+          "1A2mKfBx",
+          "Ha28R6CL"
+        ]
+      },
+      "26.1.1": {
+        "version": "9.0.0",
+        "channel": "release",
+        "versionId": "FxKnACkb",
+        "filename": "SkyHanni-9.0.0-mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/FxKnACkb/SkyHanni-9.0.0-mc26.1.jar",
+        "sha512": "76beba37fcd7fec22cf63d95d9594cfe37a586df23e74aab5079daba477385582141d21b625c6a4b9256420807f3de1ad980279ac929fadf2d9080a549fe8ebf",
+        "requires": [
+          "P7dR8mSH",
+          "1A2mKfBx",
+          "Ha28R6CL"
+        ]
+      },
+      "26.1.2": {
+        "version": "9.0.0",
+        "channel": "release",
+        "versionId": "FxKnACkb",
+        "filename": "SkyHanni-9.0.0-mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/FxKnACkb/SkyHanni-9.0.0-mc26.1.jar",
+        "sha512": "76beba37fcd7fec22cf63d95d9594cfe37a586df23e74aab5079daba477385582141d21b625c6a4b9256420807f3de1ad980279ac929fadf2d9080a549fe8ebf",
+        "requires": [
+          "P7dR8mSH",
+          "1A2mKfBx",
+          "Ha28R6CL"
+        ]
+      },
+      "26.2": {
+        "version": "9.0.0",
+        "channel": "release",
+        "versionId": "YIQcPmgw",
+        "filename": "SkyHanni-9.0.0-mc26.2.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/YIQcPmgw/SkyHanni-9.0.0-mc26.2.jar",
+        "sha512": "804e415edfce5aa810dbfd997f49f71446f2b60f2418868747df72fd27c0c5136689c22b3a157d5963fb2cfbb435c0211dabaa8c290b7343a49823045ce47fb4",
+        "requires": [
+          "P7dR8mSH",
+          "Ha28R6CL",
+          "1A2mKfBx"
+        ]
+      },
+      "26.3": {
+        "version": "9.7.0",
+        "channel": "beta",
+        "versionId": "jSER7VNP",
+        "filename": "SkyHanni-9.7.0-mc26.3.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/jSER7VNP/SkyHanni-9.7.0-mc26.3.jar",
+        "sha512": "23e10fa3c21c188b7c1dc138e8cf5537ce63bb11ba8017390c6a33d587a20501fbd6a4213e6e322766c315425017d0b23a751f9c1510b663b3243f9d3bec977c",
+        "requires": [
+          "Ha28R6CL",
+          "1A2mKfBx",
+          "P7dR8mSH"
+        ]
+      },
+      "26.4-rc-1": null,
+      "26.4": null
+    },
+    "polycompose": {
+      "26.1": {
+        "version": "v3.1.3",
+        "channel": "release",
+        "versionId": "H9FjQqxu",
+        "filename": "polycompose-26.1-fabric-3.1.3.jar",
+        "url": "https://cdn.modrinth.com/data/eHe8QhtD/versions/H9FjQqxu/polycompose-26.1-fabric-3.1.3.jar",
+        "sha512": "74629fefa8648fb00aa4c0f293bede359bdeb976ca0f3bc365142f414cd2e1978fb3b51d2084fec992adc9d020b48f3bfde1e3fce47432460b559cf26cd2d37e",
+        "requires": [
+          "Ha28R6CL",
+          "P7dR8mSH"
+        ]
+      },
+      "26.1.1": {
+        "version": "v3.1.3",
+        "channel": "release",
+        "versionId": "H9FjQqxu",
+        "filename": "polycompose-26.1-fabric-3.1.3.jar",
+        "url": "https://cdn.modrinth.com/data/eHe8QhtD/versions/H9FjQqxu/polycompose-26.1-fabric-3.1.3.jar",
+        "sha512": "74629fefa8648fb00aa4c0f293bede359bdeb976ca0f3bc365142f414cd2e1978fb3b51d2084fec992adc9d020b48f3bfde1e3fce47432460b559cf26cd2d37e",
+        "requires": [
+          "Ha28R6CL",
+          "P7dR8mSH"
+        ]
+      },
+      "26.1.2": {
+        "version": "v3.1.3",
+        "channel": "release",
+        "versionId": "H9FjQqxu",
+        "filename": "polycompose-26.1-fabric-3.1.3.jar",
+        "url": "https://cdn.modrinth.com/data/eHe8QhtD/versions/H9FjQqxu/polycompose-26.1-fabric-3.1.3.jar",
+        "sha512": "74629fefa8648fb00aa4c0f293bede359bdeb976ca0f3bc365142f414cd2e1978fb3b51d2084fec992adc9d020b48f3bfde1e3fce47432460b559cf26cd2d37e",
+        "requires": [
+          "Ha28R6CL",
+          "P7dR8mSH"
+        ]
+      },
+      "26.2": {
+        "version": "v3.1.3",
+        "channel": "release",
+        "versionId": "jTGlaTk6",
+        "filename": "polycompose-26.2-fabric-3.1.3.jar",
+        "url": "https://cdn.modrinth.com/data/eHe8QhtD/versions/jTGlaTk6/polycompose-26.2-fabric-3.1.3.jar",
+        "sha512": "a4f723ddb962fd0a98794e0df73572389a93df1f997e778d6828ca8beb91dc8eb908befed3d58c853fe95e924c853cae24421cef005566262c06a7281e74b028",
+        "requires": [
+          "P7dR8mSH",
+          "Ha28R6CL"
+        ]
+      },
+      "26.3": {
+        "version": "v3.1.3",
+        "channel": "release",
+        "versionId": "RxVd3OD6",
+        "filename": "polycompose-26.3-fabric-3.1.3.jar",
+        "url": "https://cdn.modrinth.com/data/eHe8QhtD/versions/RxVd3OD6/polycompose-26.3-fabric-3.1.3.jar",
+        "sha512": "91c6303401cdf6a217621538c7deaed167f27338374fa70a0dcecfd840a279d7da2cf2fddc18bb0d83710e14aab8e97c54e35c5ca0e50afbc15bea3a2c515dcb",
+        "requires": [
+          "Ha28R6CL",
+          "P7dR8mSH"
+        ]
+      },
+      "26.4-rc-1": null,
+      "26.4": null
+    },
+    "hypixel-mod-api": {
+      "26.1": {
+        "version": "1.0.3+build.1+mc26.1",
+        "channel": "release",
+        "versionId": "9AogwMDM",
+        "filename": "HypixelModAPI-1.0.3+build.1+mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/1A2mKfBx/versions/9AogwMDM/HypixelModAPI-1.0.3%2Bbuild.1%2Bmc26.1.jar",
+        "sha512": "fbbbb1b8460e19661b93dc1d3b51f3d79f69b4e3b12825e595ce8d1c866df4cd00f9903c9c0533d2d2784201c46012c4a59862ba185ffd9ce2ccedc4f14638b1",
+        "requires": []
+      },
+      "26.1.1": {
+        "version": "1.0.3+build.1+mc26.1",
+        "channel": "release",
+        "versionId": "9AogwMDM",
+        "filename": "HypixelModAPI-1.0.3+build.1+mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/1A2mKfBx/versions/9AogwMDM/HypixelModAPI-1.0.3%2Bbuild.1%2Bmc26.1.jar",
+        "sha512": "fbbbb1b8460e19661b93dc1d3b51f3d79f69b4e3b12825e595ce8d1c866df4cd00f9903c9c0533d2d2784201c46012c4a59862ba185ffd9ce2ccedc4f14638b1",
+        "requires": []
+      },
+      "26.1.2": {
+        "version": "1.0.3+build.1+mc26.1",
+        "channel": "release",
+        "versionId": "9AogwMDM",
+        "filename": "HypixelModAPI-1.0.3+build.1+mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/1A2mKfBx/versions/9AogwMDM/HypixelModAPI-1.0.3%2Bbuild.1%2Bmc26.1.jar",
+        "sha512": "fbbbb1b8460e19661b93dc1d3b51f3d79f69b4e3b12825e595ce8d1c866df4cd00f9903c9c0533d2d2784201c46012c4a59862ba185ffd9ce2ccedc4f14638b1",
+        "requires": []
+      },
+      "26.2": {
+        "version": "1.0.3+build.1+mc26.1",
+        "channel": "release",
+        "versionId": "9AogwMDM",
+        "filename": "HypixelModAPI-1.0.3+build.1+mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/1A2mKfBx/versions/9AogwMDM/HypixelModAPI-1.0.3%2Bbuild.1%2Bmc26.1.jar",
+        "sha512": "fbbbb1b8460e19661b93dc1d3b51f3d79f69b4e3b12825e595ce8d1c866df4cd00f9903c9c0533d2d2784201c46012c4a59862ba185ffd9ce2ccedc4f14638b1",
+        "requires": []
+      },
+      "26.3": {
+        "version": "1.0.3+build.1+mc26.1",
+        "channel": "release",
+        "versionId": "9AogwMDM",
+        "filename": "HypixelModAPI-1.0.3+build.1+mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/1A2mKfBx/versions/9AogwMDM/HypixelModAPI-1.0.3%2Bbuild.1%2Bmc26.1.jar",
+        "sha512": "fbbbb1b8460e19661b93dc1d3b51f3d79f69b4e3b12825e595ce8d1c866df4cd00f9903c9c0533d2d2784201c46012c4a59862ba185ffd9ce2ccedc4f14638b1",
+        "requires": []
+      },
+      "26.4-rc-1": null,
+      "26.4": null
+    }
+  },
+  "alternates": {
+    "skyhanni": {
+      "26.2": {
+        "version": "9.7.0",
+        "channel": "beta",
+        "versionId": "INaAZOMt",
+        "filename": "SkyHanni-9.7.0-mc26.2.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/INaAZOMt/SkyHanni-9.7.0-mc26.2.jar",
+        "sha512": "62a54b2c38e70412578913662fde30cc032b697e2e91b7bedcf83c210faa1ff31e8262dc55864812d6718ee37bd103b8b5aa9d96054bfc5af1f3ef600edcbd4c",
+        "requires": [
+          "Ha28R6CL",
+          "P7dR8mSH",
+          "1A2mKfBx"
+        ]
+      },
+      "26.1": {
+        "version": "9.6.0",
+        "channel": "beta",
+        "versionId": "wXi5hGfm",
+        "filename": "SkyHanni-9.6.0-mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/wXi5hGfm/SkyHanni-9.6.0-mc26.1.jar",
+        "sha512": "de1c16b61ae5be537fdacd3d2a35e826e3e14e6bb85cf32101dcb70af81c95c76015413e722fea35d477efb7c026ae94c8fa5db0cfe221ee57d6b97247570ec5",
+        "requires": [
+          "P7dR8mSH",
+          "1A2mKfBx",
+          "Ha28R6CL"
+        ]
+      },
+      "26.1.1": {
+        "version": "9.6.0",
+        "channel": "beta",
+        "versionId": "wXi5hGfm",
+        "filename": "SkyHanni-9.6.0-mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/wXi5hGfm/SkyHanni-9.6.0-mc26.1.jar",
+        "sha512": "de1c16b61ae5be537fdacd3d2a35e826e3e14e6bb85cf32101dcb70af81c95c76015413e722fea35d477efb7c026ae94c8fa5db0cfe221ee57d6b97247570ec5",
+        "requires": [
+          "P7dR8mSH",
+          "1A2mKfBx",
+          "Ha28R6CL"
+        ]
+      },
+      "26.1.2": {
+        "version": "9.6.0",
+        "channel": "beta",
+        "versionId": "wXi5hGfm",
+        "filename": "SkyHanni-9.6.0-mc26.1.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/wXi5hGfm/SkyHanni-9.6.0-mc26.1.jar",
+        "sha512": "de1c16b61ae5be537fdacd3d2a35e826e3e14e6bb85cf32101dcb70af81c95c76015413e722fea35d477efb7c026ae94c8fa5db0cfe221ee57d6b97247570ec5",
+        "requires": [
+          "P7dR8mSH",
+          "1A2mKfBx",
+          "Ha28R6CL"
+        ]
+      }
+    }
+  }
+}

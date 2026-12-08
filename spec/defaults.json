@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "command": {
+    "primary": "loranamt",
+    "aliasIfFree": "lmt"
+  },
+  "miningAreas": [
+    "DWARVEN_MINES",
+    "CRYSTAL_HOLLOWS",
+    "MINESHAFT"
+  ],
+  "waypoints": {
+    "view": "AUTO",
+    "island": "CRYSTAL_HOLLOWS",
+    "labels": true,
+    "links": false,
+    "throughWalls": true,
+    "showBlockers": true,
+    "range": 0,
+    "defaultExpandRadius": 15,
+    "maxStationLabels": 5,
+    "showExports": true,
+    "autoPrepare": true,
+    "bobHints": true,
+    "showWholeLoop": true,
+    "padColors": {
+      "ready": "#42EF75",
+      "blocked": "#FF5064",
+      "missingOrWrong": "#FFCE57",
+      "unknown": "#A89AB8"
+    },
+    "labelAnchor": "WORLD",
+    "hintRadius": 64,
+    "setupTracer": true,
+    "workLine": "#66E5FFFF",
+    "workWidth": 2,
+    "workBlock": "#FF4787AA",
+    "corridorMargin": 0.35
+  },
+  "hud": {
+    "enabled": true,
+    "peachTheme": false,
+    "unit": "FLAWLESS",
+    "totalColumn": false,
+    "showUptime": true,
+    "updateHz": 4
+  },
+  "income": {
+    "clock": "LOCAL_BLOCK_CHANGE",
+    "idlePauseSeconds": 5,
+    "dropSource": "SACKS",
+    "minimumShare": 3,
+    "countOnly": "",
+    "autoTax": true,
+    "priceFine": false,
+    "showVenue": true,
+    "price": "INSTANT_SELL",
+    "npcFloor": true,
+    "flipper": 0,
+    "derpy": false,
+    "record": true
+  },
+  "guide": {
+    "enabled": false,
+    "mode": "BALANCED",
+    "requiresRoute": false,
+    "useRouteOreFilter": false,
+    "activeIntervalTicks": 1,
+    "idleIntervalTicks": 3,
+    "activeTailTicks": 10,
+    "maxExtraTimeFraction": 0.01,
+    "automaticStation": true,
+    "showPrevious": true,
+    "showNext": true,
+    "showAllDuringPrep": true,
+    "reach": 4.4999,
+    "reachOverlay": false,
+    "sphere": false,
+    "setup": false,
+    "confirmStationTicks": 1,
+    "emptyTicks": 2,
+    "manualOverrideTicks": 2,
+    "transientGraceMs": 200,
+    "optionalLearning": false,
+    "skipForPrice": false,
+    "idleFocusTicks": 3,
+    "breakTargetImmediate": true
+  },
+  "styles": {
+    "current": {
+      "tracer": {
+        "mode": "SOLID",
+        "color": "#59F58DFF",
+        "widthPx": 2
+      },
+      "block": {
+        "mode": "BOTH",
+        "outline": "#D0FFDEFF",
+        "widthPx": 6,
+        "fill": "#20FF69E6"
+      },
+      "aim": "CROSS"
+    },
+    "next": {
+      "tracer": {
+        "mode": "DASHED",
+        "color": "#FF7077FF",
+        "widthPx": 1.5
+      },
+      "block": {
+        "mode": "BOTH",
+        "outline": "#FFCDCFFF",
+        "widthPx": 5.5,
+        "fill": "#FF2945D9"
+      },
+      "aim": "CROSS"
+    },
+    "warp": {
+      "tracer": {
+        "mode": "SOLID",
+        "color": "#CEADFFFF",
+        "widthPx": 1.75
+      },
+      "block": {
+        "mode": "LANDING_STATE"
+      },
+      "aim": "DIAMOND"
+    },
+    "previous": {
+      "tracer": {
+        "mode": "OFF",
+        "color": "#ADA2BAFF",
+        "widthPx": 1
+      },
+      "block": {
+        "mode": "LANDING_STATE"
+      },
+      "aim": "OFF"
+    },
+    "reachable": {
+      "tracer": {
+        "mode": "OFF",
+        "color": "#9FE9FFFF",
+        "widthPx": 1
+      },
+      "block": {
+        "mode": "BOTH",
+        "outline": "#52A3AAC4",
+        "widthPx": 5,
+        "fill": "#53A4AB1C"
+      },
+      "aim": "OFF"
+    },
+    "setup": {
+      "tracer": {
+        "mode": "OFF",
+        "color": "#FFC26CFF",
+        "widthPx": 1
+      },
+      "block": {
+        "mode": "FILL",
+        "fill": "#FFA228DE"
+      },
+      "aim": "OFF"
+    }
+  },
+  "sphere": {
+    "radiusSource": "INTERACTION",
+    "mode": "BOTH",
+    "outline": "#9FE9FF55",
+    "fill": "#9FE9FF0D",
+    "widthPx": 1,
+    "quality": "AUTO"
+  },
+  "enabled": true
+}

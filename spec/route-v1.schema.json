@@ -1,0 +1,175 @@
+{
+  "type": "object",
+  "required": [
+    "schema",
+    "code",
+    "id",
+    "world",
+    "oreFilter",
+    "loop",
+    "stations",
+    "optionalPads"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{6}$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,120}$"
+    },
+    "world": {
+      "const": "crystal_hollows"
+    },
+    "oreFilter": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Ruby",
+          "Topaz",
+          "Amber",
+          "Jade",
+          "Sapphire",
+          "Amethyst",
+          "Mithril"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 7
+    },
+    "loop": {
+      "const": true
+    },
+    "stations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "pad",
+          "next",
+          "hints"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,48}$"
+          },
+          "pad": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -30000000,
+              "maximum": 30000000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "next": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,48}$"
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "block",
+                "ore",
+                "shape",
+                "aim",
+                "layer"
+              ],
+              "properties": {
+                "block": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -30000000,
+                    "maximum": 30000000
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "ore": {
+                  "type": "string",
+                  "enum": [
+                    "Ruby",
+                    "Topaz",
+                    "Amber",
+                    "Jade",
+                    "Sapphire",
+                    "Amethyst",
+                    "Mithril"
+                  ]
+                },
+                "shape": {
+                  "type": "string",
+                  "enum": [
+                    "block",
+                    "pane"
+                  ]
+                },
+                "aim": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "layer": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 4096
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 2,
+      "maxItems": 512
+    },
+    "optionalPads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "parent",
+          "pad"
+        ],
+        "properties": {
+          "parent": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,48}$"
+          },
+          "pad": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -30000000,
+              "maximum": 30000000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "maxItems": 512
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

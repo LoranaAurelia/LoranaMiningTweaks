@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "dev.loranaaurelia.lmt.mixin",
+  "client": [
+    "SackPacketMixin",
+    "MiningTargetAccessor",
+    "MiningStartMixin",
+    "DigPacketMixin",
+    "CommandTreeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
