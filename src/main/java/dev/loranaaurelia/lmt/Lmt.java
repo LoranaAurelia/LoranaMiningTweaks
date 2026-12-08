@@ -40,7 +40,8 @@ public final class Lmt implements ClientModInitializer {
   static final Map<String, Long> mining = new HashMap<>();
   static final LocalMining local = new LocalMining();
 
-  record Pending(String id, int amount, String source, long at, int mode) {}
+  record Pending(
+      String id, int amount, String source, long at, int mode, long oreAt, long fiestaAt) {}
 
   static final ArrayDeque<Pending> pending = new ArrayDeque<>();
   static long profileGeneration;
@@ -210,6 +211,7 @@ public final class Lmt implements ClientModInitializer {
               loading.sackRemoved.forEach((k, v) -> ledger.sackRemoved.merge(k, v, Long::sum));
               ledger.sackBatches += loading.sackBatches;
             }
+            long baseOre = ledger.elapsed, baseFiesta = ledger.fiestaElapsed;
             if (!ledger.paused) {
               ledger.elapsed += loading.elapsed;
               ledger.fiestaElapsed += loading.fiestaElapsed;
@@ -223,7 +225,14 @@ public final class Lmt implements ClientModInitializer {
             ready = true;
             while (!pending.isEmpty()) {
               var p = pending.removeFirst();
-              credit(p.id, p.amount, p.source, p.at, p.mode);
+              credit(
+                  p.id,
+                  p.amount,
+                  p.source,
+                  p.at,
+                  p.mode,
+                  baseOre + p.oreAt,
+                  baseFiesta + p.fiestaAt);
             }
           }
         });
@@ -252,16 +261,20 @@ public final class Lmt implements ClientModInitializer {
     if (mining.values().stream().noneMatch(last -> t - last <= 12000)) {
       ledger.fallback(t, cfg.idleSeconds);
     }
+    ledger.advance(t, cfg.idleSeconds);
     if (!ready) {
       if (pending.size() < 2048)
-        pending.addLast(new Pending(id, amount, source, t, cfg.dropSource));
+        pending.addLast(
+            new Pending(
+                id, amount, source, t, cfg.dropSource, ledger.elapsed, ledger.fiestaElapsed));
       else warning = "账本加载缓慢，部分增量未记录";
       return;
     }
-    credit(id, amount, source, t, cfg.dropSource);
+    credit(id, amount, source, t, cfg.dropSource, ledger.elapsed, ledger.fiestaElapsed);
   }
 
-  static void credit(String id, int amount, String source, long t, int mode) {
+  static void credit(
+      String id, int amount, String source, long t, int mode, long oreAt, long fiestaAt) {
     if (ledger.paused) return;
     ledger.signedAccounting = true;
     if (mode == 2 || Ledger.special(id)) {
@@ -285,6 +298,8 @@ public final class Lmt implements ClientModInitializer {
     }
     boolean first = ledger.totals.isEmpty();
     ledger.add(id, amount, source);
+    if (Ledger.special(id)) ledger.fiestaReceiptTime = fiestaAt;
+    else ledger.oreReceiptTime = oreAt;
     if (Ledger.special(id) || first && !ledger.totals.isEmpty()) refresh();
   }
 
@@ -296,6 +311,8 @@ public final class Lmt implements ClientModInitializer {
         cfg.derpy);
   }
 
+  private record Pricing(int mode, boolean fine, boolean auto, int flipper, boolean derpy) {}
+
   static void refresh() {
     ledger.select(cfg.minimumShare, cfg.countOnly);
     boolean offer = cfg.sellMode == 1;
@@ -303,6 +320,12 @@ public final class Lmt implements ClientModInitializer {
     var quotes = hanni == null ? null : hanni.snapshot();
     sales.clear();
     prices.clear();
+    ledger.prepareHud(
+        cfg.receiptHud,
+        new Pricing(cfg.sellMode, cfg.priceFine, cfg.autoTax, cfg.flipper, cfg.derpy));
+    long sample = ledger.hudTime(cfg.receiptHud, false);
+    var displayed = new HashMap<String, Ledger.Sale>();
+    var values = new HashMap<String, Double>();
     var venues = new HashMap<String, String>();
     for (String k : ledger.totals.keySet()) {
       // Normalize the quote to one Flawless (or one raw metal) before comparing like units.
@@ -311,19 +334,22 @@ public final class Lmt implements ClientModInitializer {
       q *= Ledger.unit(k, false) / Ledger.unit(k, cfg.priceFine);
       var sale = Ledger.sale(k, q, tax, offer);
       sales.put(k, sale);
-      venues.put(k, Ledger.coins(sale.best() * Ledger.unit(k, cfg.fine) / Ledger.unit(k, false)));
+      var shown = ledger.hudSale(k, sale);
+      displayed.put(k, shown);
+      values.put(k, shown.best());
+      venues.put(k, Ledger.coins(shown.best() * Ledger.unit(k, cfg.fine) / Ledger.unit(k, false)));
       double p = sale.best();
       prices.put(k, p);
     }
-    double total = ledger.estimated(prices);
+    double total = ledger.estimated(values);
     IncomeHud.footer =
         (ledger.paused ? "Paused  " : ledger.idle(now(), cfg.idleSeconds) ? "Idle  " : "Up ")
             + ledger.up()
-            + (cfg.total ? "  Σ " + Ledger.coins(ledger.rate(total)) + "/h" : "");
+            + (cfg.total ? "  Σ " + Ledger.coins(Ledger.rate(total, sample)) + "/h" : "");
     IncomeHud.clock =
         (ledger.paused ? "Paused " : ledger.idle(now(), cfg.idleSeconds) ? "Idle " : "Up ")
             + ledger.up().replace(" ", "");
-    IncomeHud.sum = cfg.total ? Ledger.coins(ledger.rate(total)) : "";
+    IncomeHud.sum = cfg.total ? Ledger.coins(Ledger.rate(total, sample)) : "";
     var specials = new ArrayList<Ledger.Column>();
     var eventQuotes = new LinkedHashMap<String, Ledger.Sale>();
     if (cfg.fiesta || !ledger.fiestaItems.isEmpty())
@@ -332,18 +358,19 @@ public final class Lmt implements ClientModInitializer {
         var sale = Ledger.sale(id, q, tax, offer);
         eventQuotes.put(id, sale);
         if (cfg.fiesta) {
-          venues.put(id, Ledger.coins(sale.best()));
-          specials.add(ledger.fiestaColumn(id, sale.best()));
+          var shown = ledger.hudSale(id, sale);
+          venues.put(id, Ledger.coins(shown.best()));
+          specials.add(ledger.fiestaColumn(id, shown.best(), ledger.hudTime(cfg.receiptHud, true)));
         }
       }
     IncomeHud.fiestaSales = Map.copyOf(eventQuotes);
     IncomeHud.specials = List.copyOf(specials);
-    IncomeHud.gemTotal = Ledger.coins(ledger.rate(ledger.subtotal(false, prices)));
-    IncomeHud.metalTotal = Ledger.coins(ledger.rate(ledger.subtotal(true, prices)));
+    IncomeHud.gemTotal = Ledger.coins(Ledger.rate(ledger.subtotal(false, values), sample));
+    IncomeHud.metalTotal = Ledger.coins(Ledger.rate(ledger.subtotal(true, values), sample));
     IncomeHud.unitPrices = Map.copyOf(venues);
     IncomeHud.age =
         ledger.age(System.currentTimeMillis()) + (ledger.legacyPositiveOnly ? " · old data" : "");
-    var columns = ledger.columns(prices, cfg.fine, false);
+    var columns = ledger.columns(values, cfg.fine, false, sample);
     // Keep OneConfig's node measurable between reset and the first batch.
     // No estimated quantity is credited until a real drop is observed.
     IncomeHud.waiting =
@@ -371,8 +398,8 @@ public final class Lmt implements ClientModInitializer {
       IncomeHud.footer = state + "  " + ledger.up();
     }
     var exceptions = new HashMap<String, String>();
-    IncomeHud.gemVenue = IncomeHud.channel(columns, sales, false, exceptions);
-    IncomeHud.metalVenue = IncomeHud.channel(columns, sales, true, exceptions);
+    IncomeHud.gemVenue = IncomeHud.channel(columns, displayed, false, exceptions);
+    IncomeHud.metalVenue = IncomeHud.channel(columns, displayed, true, exceptions);
     IncomeHud.exceptions = Map.copyOf(exceptions);
     IncomeHud.columns = columns;
   }

@@ -579,6 +579,21 @@ public final class Probe implements ClientModInitializer {
                     IncomeHud.columns.equals(
                         List.of(new Ledger.Column("RUBY", "40.00", "1.00", "79.20m", "1.98m"))),
                     "wrong HUD " + IncomeHud.columns);
+                check(!Lmt.cfg.receiptHud, "receipt HUD default");
+                Lmt.cfg.receiptHud = true;
+                Lmt.refresh();
+                Lmt.ledger.elapsed += 30000;
+                Lmt.refresh();
+                check(
+                    IncomeHud.columns.getFirst().hourly().equals("79.20m"),
+                    "rate moved between batches");
+                Lmt.cfg.receiptHud = false;
+                Lmt.refresh();
+                check(
+                    IncomeHud.columns.getFirst().hourly().equals("59.40m"),
+                    "live rate did not resume");
+                Lmt.ledger.elapsed -= 30000;
+                trace("Receipt HUD held rate and resumed live pricing");
                 var originalBook = HypixelBazaarFetcher.INSTANCE.getLatestProductInformation();
                 HypixelBazaarFetcher.INSTANCE.setLatestProductInformation(
                     Map.of(key(r), price(r, 3300000, 3000000)));

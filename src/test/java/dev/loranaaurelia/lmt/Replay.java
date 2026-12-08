@@ -682,6 +682,28 @@ public final class Replay {
             instanceof net.minecraft.network.chat.ClickEvent.CopyToClipboard c
         && c.value().equals(link.uri().toString());
     assert !MarketLink.message(MarketLink.build(k -> 0, 1), false).getString().contains("打开收益计算");
+    var batches = new Ledger();
+    batches.trackFiesta = true;
+    batches.time(30000);
+    batches.add("FINE_RUBY_GEM", 1, "SACKS");
+    batches.prepareHud(true, "offer");
+    var firstQuote = Ledger.sale("RUBY", 2500000, new Ledger.Tax(1, "test"), true);
+    var nextQuote = Ledger.sale("RUBY", 3000000, new Ledger.Tax(1, "test"), true);
+    assert batches.hudSale("RUBY", firstQuote) == firstQuote;
+    batches.time(15000);
+    batches.add("GLOSSY_GEMSTONE", 1, "SACKS");
+    assert batches.hudTime(true, true) == 45000 && batches.hudTime(true, false) == 30000;
+    assert batches.hudSale("RUBY", nextQuote) == firstQuote;
+    assert Ledger.rate(1, batches.hudTime(true, false)) == 120
+        && Ledger.rate(1, batches.hudTime(false, false)) == 80;
+    batches.time(15000);
+    batches.add("FINE_RUBY_GEM", 1, "SACKS");
+    assert batches.hudSale("RUBY", nextQuote) == nextQuote;
+    batches.time(10000);
+    var resumed = JSON.fromJson(JSON.toJson(batches), Ledger.class);
+    assert resumed.hudTime(true, false) == 60000
+        && resumed.hudTime(true, true) == 45000
+        && resumed.elapsed == 70000;
     geometry();
     liveRules();
     income();

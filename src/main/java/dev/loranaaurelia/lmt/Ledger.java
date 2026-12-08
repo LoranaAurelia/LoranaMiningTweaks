@@ -17,6 +17,29 @@ final class Ledger {
   final Map<String, Long> fiestaItems = new LinkedHashMap<>();
   final Map<String, Map<String, Long>> fiestaSources = new LinkedHashMap<>();
   long fiestaElapsed;
+  // Store active time, never wall-clock time. Null identifies pre-23 saves.
+  Long oreReceiptTime, fiestaReceiptTime;
+  private transient Map<String, Sale> held;
+  private transient Object heldSettings;
+
+  void prepareHud(boolean hold, Object settings) {
+    if (!hold || !Objects.equals(settings, heldSettings)) held = null;
+    heldSettings = settings;
+    if (hold && held == null) held = new HashMap<>();
+    if (oreReceiptTime == null && !totals.isEmpty()) oreReceiptTime = elapsed;
+    if (fiestaReceiptTime == null && !fiestaItems.isEmpty()) fiestaReceiptTime = fiestaElapsed;
+  }
+
+  Sale hudSale(String id, Sale live) {
+    return held == null ? live : held.computeIfAbsent(id, k -> live);
+  }
+
+  long hudTime(boolean hold, boolean event) {
+    Long sample = event ? fiestaReceiptTime : oreReceiptTime;
+    long running = event ? fiestaElapsed : elapsed;
+    return hold && sample != null ? Math.min(sample, running) : running;
+  }
+
   transient boolean trackFiesta;
 
   void time(long delta) {
@@ -29,9 +52,13 @@ final class Ledger {
   }
 
   Column fiestaColumn(String id, double price) {
+    return fiestaColumn(id, price, fiestaElapsed);
+  }
+
+  Column fiestaColumn(String id, double price, long time) {
     long n = fiestaItems.getOrDefault(id, 0L);
     return new Column(
-        id, num(fiestaRate(n)), Long.toString(n), coins(fiestaRate(n * price)), coins(n * price));
+        id, num(rate(n, time)), Long.toString(n), coins(rate(n * price, time)), coins(n * price));
   }
 
   double subtotal(boolean metal, Map<String, Double> quotes) {
@@ -207,6 +234,9 @@ final class Ledger {
     if (paused || d == null) return;
     id = id.strip().toUpperCase(Locale.ROOT);
     lastDropMillis = System.currentTimeMillis();
+    if (special(id)) fiestaReceiptTime = fiestaElapsed;
+    else oreReceiptTime = elapsed;
+    if (held != null) held.keySet().removeIf(k -> special(k) == special(d.ore));
     if (special(id)) {
       fiestaItems.merge(id, (long) qty, Math::addExact);
       fiestaSources
@@ -253,7 +283,11 @@ final class Ledger {
   }
 
   double rate(double value) {
-    return elapsed > 0 ? value * 3600000 / elapsed : Double.NaN;
+    return rate(value, elapsed);
+  }
+
+  static double rate(double value, long time) {
+    return time > 0 ? value * 3600000 / time : Double.NaN;
   }
 
   static String num(double n) {
@@ -277,13 +311,18 @@ final class Ledger {
   record Column(String ore, String rate, String mined, String hourly, String made) {}
 
   List<Column> columns(Map<String, Double> prices, boolean fine, boolean all) {
+    return columns(prices, fine, all, elapsed);
+  }
+
+  List<Column> columns(Map<String, Double> prices, boolean fine, boolean all, long time) {
     var rows = new ArrayList<Column>();
     for (var e : totals.entrySet()) {
       String k = e.getKey();
       if (!all && !shown.contains(k)) continue;
       double qty = e.getValue() / unit(k, fine),
           money = e.getValue() / unit(k, false) * prices.getOrDefault(k, Double.NaN);
-      rows.add(new Column(k, num(rate(qty)), num(qty), coins(rate(money)), coins(money)));
+      rows.add(
+          new Column(k, num(rate(qty, time)), num(qty), coins(rate(money, time)), coins(money)));
     }
     return rows;
   }

@@ -512,6 +512,12 @@ public final class Settings extends Config {
       category = "收益")
   public boolean showVenue = true;
 
+  @Switch(
+      title = "仅在物品到账时刷新收益",
+      description = "两批之间保持 HUD 单价、产量和时薪。计时照常，下一批到账时算入间隔。活动掉落独立刷新。关闭后恢复实时估算。",
+      category = "收益")
+  public boolean receiptHud = false;
+
   @Switch(title = "手动或备用 · Derpy 四倍税", category = "收益", subcategory = "估值")
   public boolean derpy = false;
 
