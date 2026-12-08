@@ -1,6 +1,6 @@
 # Lorana’s Mining Tweaks
 
-Fabric 客户端 · 0.1.0 Alpha 28 · 中文设置 · Java 25
+Fabric 客户端 · 0.1.0 Alpha 29 · 中文设置 · Java 25
 
 [下载最新版本](https://github.com/LoranaAurelia/LoranaMiningTweaks/releases/latest) · [桃枝矿路台](https://skb-mining-route.xuetao.host/)
 
@@ -53,7 +53,7 @@ Fabric 客户端 · 0.1.0 Alpha 28 · 中文设置 · Java 25
 |---|---|---|
 | 26.1、26.1.1、26.1.2 | 同一份通用 JAR | [9.0.0](https://modrinth.com/mod/skyhanni/version/FxKnACkb) |
 | 26.2 | 同一份通用 JAR | [9.0.0](https://modrinth.com/mod/skyhanni/version/YIQcPmgw) |
-| 26.3 | 同一份通用 JAR | [9.7.0 Beta](https://modrinth.com/mod/skyhanni/version/jSER7VNP) |
+| 26.3 | 同一份通用 JAR | [9.8.0 Beta](https://modrinth.com/mod/skyhanni/version/JvY4NpY8) 或 [9.7.0 Beta](https://modrinth.com/mod/skyhanni/version/jSER7VNP) |
 
 安装 Fabric Loader 0.20.1 或更新兼容版，并安装对应游戏版本的 [Fabric API](https://modrinth.com/mod/fabric-api)、[Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin)、[OneConfig](https://modrinth.com/mod/oneconfig)、[SkyHanni](https://modrinth.com/mod/skyhanni) 和它们要求的 PolyCompose、Hypixel Mod API。编译基线使用 OneConfig 1.11.0、PolyCompose 3.1.3、Fabric Language Kotlin 1.14.4。游戏启动器能自动拉取依赖时仍建议检查版本。第三方路线模组可选。
 
@@ -77,6 +77,12 @@ OneConfig → 引导 → 宝石 / 矿石可逐项选择 12 种宝石、秘银、
 4. 可从任意站开始。离路线较远时先指向接入点。若站位识别有误，用 `/loranamt station 站号` 指定当前站，或用 `station auto` 恢复自动识别。
 
 ### 勘察和准备
+
+### Alpha 29 · 缺失垫脚定位
+
+确认缺失后，每个原坐标单独显示穿墙红线、红色方块框、半透明填充和站号。视野外显示方向箭头。提示音结束后仍保留，补回或区块失去确认时移除。与普通换站线指向同一处时只画红线。可在「常用 → 矿路」独立关闭。初次施工尚未放置的垫脚不触发红色警报。
+
+26.1、26.1.1、26.1.2、26.2、26.3 使用同一个 LMT 文件。26.3 可搭配 SkyHanni 9.8.0 Beta。
 
 ### Alpha 28 · 完工和垫脚复核
 

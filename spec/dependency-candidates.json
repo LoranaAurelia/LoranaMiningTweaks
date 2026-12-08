@@ -424,6 +424,19 @@
           "1A2mKfBx",
           "Ha28R6CL"
         ]
+      },
+      "26.3": {
+        "version": "9.8.0",
+        "channel": "beta",
+        "versionId": "JvY4NpY8",
+        "filename": "SkyHanni-9.8.0-mc26.3.jar",
+        "url": "https://cdn.modrinth.com/data/byNkmv5G/versions/JvY4NpY8/SkyHanni-9.8.0-mc26.3.jar",
+        "sha512": "75c178a8e3551d47fba4b2ed93b5fa31dc6c42c6c8bcd4bcfed58e6628d747aa58404c2bf9c118f6717f1d51e69699205e209e95ef22a57fea256c9dd24ef62b",
+        "requires": [
+          "1A2mKfBx",
+          "P7dR8mSH",
+          "Ha28R6CL"
+        ]
       }
     }
   }

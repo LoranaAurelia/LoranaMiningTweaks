@@ -1668,22 +1668,48 @@ public final class Probe implements ClientModInitializer {
                 mc.level.setServerVerifiedBlockState(
                     new BlockPos(103, 170, 100), Blocks.AIR.defaultBlockState(), 2);
               }
+              if (worldTicks == 695) {
+                Lmt.cfg.setupTracer = false;
+                Lmt.cfg.padView = 2;
+                var eye = mc.player.getEyePosition();
+                var delta = new net.minecraft.world.phys.Vec3(103.5, 170.5, 100.5).subtract(eye);
+                mc.player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
+                mc.player.setXRot(
+                    (float) -Math.toDegrees(Math.atan2(delta.y, Math.hypot(delta.x, delta.z))));
+              }
               if (worldTicks == 706) {
                 check(
                     live.survey.watch.alerts == 1
                         && live.survey.watch.tones >= 2
                         && live.preparing(Lmt.cfg)
-                        && live.survey.workTo == 1,
+                        && live.survey.watch.markers.containsKey(new BlockPos(103, 170, 100))
+                        && live.displayLines().stream()
+                            .anyMatch(
+                                line ->
+                                    line.to().equals(new Planner.V(103.5, 170.5, 100.5))
+                                        && line.style().line() == 0xffff3054)
+                        && Waypoints.tags.stream()
+                            .anyMatch(tag -> tag.through() && tag.text().contains("缺失 M02"))
+                        && !RouteFaces.current.top().isEmpty(),
                     "confirmed pad alarm and repair");
                 shot(mc);
               }
-              if (worldTicks == 714)
+              if (worldTicks == 770) {
+                check(
+                    live.survey.watch.tones == 8 && live.survey.watch.markers.size() == 1,
+                    "marker must outlive alarm");
+                shot(mc);
+                Lmt.cfg.setupTracer = true;
+                Lmt.cfg.padView = 0;
+                trace("Independent damage tracer and ESP outlived eight tones");
+              }
+              if (worldTicks == 774)
                 mc.level.setBlock(
                     new BlockPos(101, 170, 100), Blocks.STONE.defaultBlockState(), 2, 16);
-              if (worldTicks == 715)
+              if (worldTicks == 775)
                 mc.level.setServerVerifiedBlockState(
                     new BlockPos(103, 170, 100), Blocks.COBBLESTONE.defaultBlockState(), 2);
-              if (worldTicks == 728) {
+              if (worldTicks == 788) {
                 check(
                     live.preparing(Lmt.cfg)
                         && live.survey.obstruction != null
@@ -1692,9 +1718,10 @@ public final class Probe implements ClientModInitializer {
                 mc.level.setBlock(
                     new BlockPos(101, 170, 100), Blocks.AIR.defaultBlockState(), 2, 16);
               }
-              if (worldTicks == 744) {
+              if (worldTicks == 804) {
                 check(
                     live.survey.watch.alerts == 1
+                        && live.survey.watch.markers.isEmpty()
                         && live.survey.watch.repair < 0
                         && !live.preparing(Lmt.cfg)
                         && live.lastWarp == Planner.NONE

@@ -147,9 +147,41 @@ public final class PadWatch {
         });
   }
 
+  private static final Settings.Style DAMAGE =
+      new Settings.Style(0xffff3054, 3.5f, 0xffff3054, 3f, 0x99ff163a, 3);
+
+  record Marker(
+      BlockPos pos, Live.Line beam, Waypoints.Tag label, net.minecraft.world.phys.Vec3[] corners) {
+    static Marker make(BlockPos p, String name) {
+      var vertices = new net.minecraft.world.phys.Vec3[8];
+      for (int k = 0; k < 8; k++)
+        vertices[k] =
+            new net.minecraft.world.phys.Vec3(
+                p.getX() + (k & 1), p.getY() + ((k >> 1) & 1), p.getZ() + ((k >> 2) & 1));
+      return new Marker(
+          p,
+          new Live.Line(null, Live.center(p.asLong()), DAMAGE, false, true),
+          new Waypoints.Tag(p, "缺失 " + name + " · " + p.toShortString(), 0xffff5472, true, false),
+          vertices);
+    }
+
+    void outline() {
+      net.minecraft.gizmos.Gizmos.addGizmo(
+              (out, opacity) -> {
+                for (int k = 0; k < 8; k++)
+                  for (int bit = 1; bit <= 4; bit *= 2)
+                    if ((k & bit) == 0) out.addLine(corners[k], corners[k | bit], 0xffff4766, 3f);
+              })
+          .setAlwaysOnTop();
+    }
+  }
+
+  volatile Map<BlockPos, Marker> markers = Map.of();
+
   void tick(Minecraft mc, Settings cfg) {
     lostNow = false;
     int first = -1;
+    Map<BlockPos, Marker> active = null;
     for (int i = 0; i < order.size(); i++) {
       var p = order.get(i);
       var pad = pads.get(p);
@@ -166,8 +198,17 @@ public final class PadWatch {
         Lmt.tell(title + " · " + detail + "。请检查并补回圆石。");
         remaining = 80;
       }
-      if (pad.broken && !stone && first < 0) first = i;
+      if (pad.broken && !stone) {
+        if (first < 0) first = i;
+        if (cfg.padDamageGuide) {
+          if (active == null) active = new LinkedHashMap<>();
+          Marker marker = markers.get(p);
+          active.put(
+              p, marker != null ? marker : Marker.make(p, Waypoints.number(i, order.size())));
+        }
+      }
     }
+    markers = active == null ? Map.of() : Collections.unmodifiableMap(active);
     repair = first;
     if (first < 0 || !cfg.padAlarm) remaining = 0;
     if (remaining > 0) {

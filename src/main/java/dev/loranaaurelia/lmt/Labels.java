@@ -155,7 +155,7 @@ final class Labels {
   }
 
   private static void drawScene(GuiGraphicsExtractor gui, Minecraft mc) {
-    var lines = Lmt.live.frame.lines();
+    var lines = Lmt.live.displayLines();
     var tags = Lmt.zone == Ores.Zone.HOLLOWS ? Waypoints.tags : List.<Waypoints.Tag>of();
     if (lines.isEmpty() && tags.isEmpty()) return;
     var camera = camera(mc);

@@ -60,6 +60,13 @@ public final class Settings extends Config {
   public boolean padAlarm = true;
 
   @Switch(
+      title = "缺失垫脚 · 穿墙红线与方块",
+      description = "仅标记已确认丢失的圆石。每处单独指向原坐标中心，补回自动消失。独立于常规站点、施工准线和声音警报。",
+      category = "常用",
+      subcategory = "矿路")
+  public boolean padDamageGuide = true;
+
+  @Switch(
       title = "Bob-omb 建议",
       description = "勘察时用橙色标出建议格。挖空后仍有覆盖价值会保留空位。已结束准备时点「重新勘察」。",
       category = "常用",

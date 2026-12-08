@@ -87,6 +87,26 @@ final class Live {
   }
 
   volatile Frame frame = Frame.EMPTY;
+
+  // Compose damage indicators independently of planner publication. A fast
+  // mining result must never drop them or retain one after the pad returns.
+  List<Line> displayLines() {
+    var normal = frame.lines();
+    var s = survey;
+    if (Lmt.zone != Ores.Zone.HOLLOWS || s == null) return normal;
+    var damage = s.watch.markers;
+    if (damage.isEmpty()) return normal;
+    var out = new ArrayList<Line>(normal.size() + damage.size());
+    for (var marker : damage.values()) out.add(marker.beam());
+    outer:
+    for (var line : normal) {
+      if (line.warp())
+        for (var marker : damage.values()) if (line.to().equals(marker.beam().to())) continue outer;
+      out.add(line);
+    }
+    return out;
+  }
+
   Routes.Route route;
   int landCandidate = -1, landTicks;
   BlockPos packetTarget;
@@ -920,7 +940,7 @@ final class Live {
       movingLock = null;
     }
     Line warp = null;
-    if (!scanning
+    if ((!scanning || repairing && miningRoute)
         && !awaitMining
         && next != null
         && ((cfg.alwaysWarp && anchor >= 0) || (guide && empty >= 2))) {

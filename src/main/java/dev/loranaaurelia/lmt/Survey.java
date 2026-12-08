@@ -72,14 +72,14 @@ final class Survey {
     workFrom = workTo = -1;
     obstruction = null;
     workUnknown = false;
-    if (watch.repair >= 0) {
+    if (watch.repair >= 0 && watch.markers.isEmpty()) {
       workFrom = workTo = watch.repair;
       return;
     }
     int budget = 4, unknown = -1;
     for (int k = 0; k < clear.length; k++) {
       int i = (station + k) % clear.length;
-      if (clear[i]) continue;
+      if (clear[i] || watch.markers.containsKey(corridor.order.get(i))) continue;
       if (!observed[i] && k != 0) continue;
       if (corridor.scans[i].unknown() && observed[i] && !issue[i]) {
         if (unknown < 0) unknown = i;
@@ -98,6 +98,11 @@ final class Survey {
         obstruction = firstBlock[i];
       } else {
         if (unknown < 0) unknown = i;
+        continue;
+      }
+      if (watch.markers.containsKey(corridor.order.get(workTo))) {
+        workTo = -1;
+        obstruction = null;
         continue;
       }
       workFrom = i;
@@ -417,7 +422,7 @@ final class Survey {
       dirty = true;
       return "准备完成";
     }
-    if (building && workFrom >= 0 && !workUnknown && watch.repair < 0)
+    if (building && workFrom >= 0 && !workUnknown && (watch.repair < 0 || !watch.markers.isEmpty()))
       updateHint(mc, cfg, tick, workFrom);
     else {
       hint = Planner.NONE;
@@ -440,6 +445,7 @@ final class Survey {
       if (!clear[i]) unready++;
       if (!visible && !(warp && i == destination)) continue;
       var pad = corridor.order.get(i);
+      if (watch.markers.containsKey(pad)) continue;
 
       var state = Corridors.state(mc, pad);
       int opacity = state == Corridors.Pad.UNKNOWN ? 85 : 155;
@@ -453,6 +459,7 @@ final class Survey {
         if (workTo >= 0) ids.add(workTo);
         ids.addAll(Waypoints.labels(station, nearest, n, near, locked, compact));
         for (int i : ids) {
+          if (watch.markers.containsKey(corridor.order.get(i))) continue;
           var pad = corridor.order.get(i);
           var state = Corridors.state(mc, pad);
           boolean forward = i == next,
@@ -494,6 +501,10 @@ final class Survey {
       }
       if (hint != Planner.NONE)
         Waypoints.suggestion(mc, cfg, hint, labels, corridor.pads.contains(BlockPos.of(hint)));
+    }
+    for (var marker : watch.markers.values()) {
+      Waypoints.padBlock(marker.pos(), 0xff163a, 153, true);
+      labels.add(0, marker.label());
     }
     Waypoints.tags = List.copyOf(labels);
     if (!building && Lmt.live.awaitMining) return "全线已核验 · 等待开挖";

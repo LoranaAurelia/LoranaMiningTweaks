@@ -1,6 +1,6 @@
 # Lorana's Mining Tweaks · 实现规格
 
-**规格 1.28 · 2026-12-09 · Alpha 28**
+**规格 1.29 · 2026-12-09 · Alpha 29**
 
 ### 当前实现基线
 
@@ -61,6 +61,12 @@
 清空收益可在「常用 → 本次收益」或「收益 → 清空本次统计」点击清零，确认后生效。快捷命令为 `/lmt reset`，别名不可用时用 `/loranamt reset`。
 
 ### 勘察和准备
+
+### Alpha 29 · 缺失垫脚定位
+
+确认缺失后，每个原坐标单独显示穿墙红线、红色方块框、半透明填充和站号。视野外显示方向箭头。提示音结束后仍保留，补回或区块失去确认时移除。与普通换站线指向同一处时只画红线。可在「常用 → 矿路」独立关闭。初次施工尚未放置的垫脚不触发红色警报。
+
+26.1、26.1.1、26.1.2、26.2、26.3 使用同一个 LMT 文件。26.3 可搭配 SkyHanni 9.8.0 Beta。
 
 ### Alpha 28 · 完工和垫脚复核
 
@@ -216,7 +222,7 @@ Commands 用 Brigadier 注册实际子命令和参数。收到服务器命令树
 |---|---|
 | 26.1、26.1.1、26.1.2 | 原生 OpenGL。另测第三方 VulkanMod，单列兼容结果 |
 | 26.2 | 原生 OpenGL 和 Vulkan 均测试，覆盖切换后重启 |
-| 26.3 | 与 26.2 共用界面适配，独立对 SkyHanni 9.7.0 Beta 编译 |
+| 26.3 | 与 26.2 共用界面适配，以 SkyHanni 9.7.0 Beta 编译，用同包测试 9.7.0 和 9.8.0 Beta |
 | 26.4 | 暂缓，不追踪预览版构建 |
 
 依据见 [Mojang 版本清单](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)、[Fabric 版本清单](https://meta.fabricmc.net/v2/versions/game)、[26.1](https://www.fabricmc.net/2026/03/14/261.html)、[26.2](https://fabricmc.net/2026/06/15/262.html)、[26.3](https://www.fabricmc.net/2026/09/15/263.html) 和 [VulkanMod 版本](https://modrinth.com/mod/vulkanmod/versions)。26.1 原版仅有 OpenGL，第三方后端的可用性需实机验证。
@@ -597,7 +603,7 @@ JDK 25，Gradle Wrapper 和 Loom 先在 26.2 做最小编译验证，再把已�
 |---|---|---|---|
 | 26.1、26.1.1、26.1.2 | 0.155.4+26.1.2 | 1.11.0 | [9.0.0](https://modrinth.com/mod/skyhanni/version/FxKnACkb)，另测 9.6.0 Beta |
 | 26.2 | 0.161.1+26.2 | 1.11.0 | [9.0.0](https://modrinth.com/mod/skyhanni/version/YIQcPmgw)，另测 9.7.0 Beta |
-| 26.3 | 0.168.0+26.3 | 1.11.0 | 9.7.0 Beta |
+| 26.3 | 0.168.0+26.3 | 1.11.0 | 9.7.0 / 9.8.0 Beta |
 
 已提供 `check`、`replayTest`、`buildAllSupported` 三个 Gradle 入口，分别运行单元测试、脱敏事件回放、清单中启用目标的独立构建。当前由 replayTest 执行离线断言与可选联网检查。`universalJar` 生成唯一交付物 `loranamt-<modVersion>+mc26.jar`。跨版差异优先放平台适配器。每次升级至少跑接口编译、客户端启动、配置读写、HUD 编辑、行情读取、事件回放和世界线框七项冒烟。
 

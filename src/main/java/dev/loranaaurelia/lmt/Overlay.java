@@ -96,7 +96,7 @@ final class Overlay {
           if (Lmt.zone == Ores.Zone.OFF) return;
           var state = ctx.levelState().cameraRenderState;
           var cam = state.pos;
-          var lines = live.frame.lines();
+          var lines = live.displayLines();
           var batch = RouteFaces.current;
           boolean ch = Lmt.zone == Ores.Zone.HOLLOWS;
           if (lines.isEmpty() && (!ch || batch.top().isEmpty() && batch.depth().isEmpty())) return;
@@ -106,6 +106,8 @@ final class Overlay {
             if (ch) {
               RouteFaces.draw(batch.depth(), Live.v(cam), false);
               RouteFaces.draw(batch.top(), Live.v(cam), true);
+              var survey = live.survey;
+              if (survey != null) for (var marker : survey.watch.markers.values()) marker.outline();
             }
             var direction = new org.joml.Vector3f(0, 0, -1).rotate(state.orientation);
             var start = cam.add(direction.x * .18, direction.y * .18, direction.z * .18);
