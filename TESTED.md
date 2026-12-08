@@ -1,4 +1,4 @@
-# 0.1.0-alpha.28 客户端验收
+# 0.1.0-alpha.29 客户端验收
 
 Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1.3。每次使用独立游戏目录，仅列出与交付 JAR 逐字节相同且已通过的组合。
 
@@ -7,8 +7,13 @@ Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1
 | 26.1 | OpenGL | 9.0.0 |
 | 26.2 | OpenGL | 9.0.0 |
 | 26.3 | Vulkan | 9.7.0 |
+| 26.3 | Vulkan | 9.8.0 |
 
 ## 本版核验
+
+### 独立缺失指引
+
+关闭普通施工线并隐藏常规垫脚后，检查红线终点、穿墙标签和方块绘制。八次提示音结束后再次检查标记，补回圆石后检查标记消失。26.3 的第二套 SkyHanni 依赖用 `tools/smoke/client.py 26.3 vulkan --beta` 选择。所有组合均检查同一份通用 JAR。
 
 ### 全线准备和垫脚警报
 

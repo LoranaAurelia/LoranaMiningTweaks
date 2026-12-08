@@ -1673,9 +1673,11 @@ public final class Probe implements ClientModInitializer {
                 Lmt.cfg.padView = 2;
                 var eye = mc.player.getEyePosition();
                 var delta = new net.minecraft.world.phys.Vec3(103.5, 170.5, 100.5).subtract(eye);
-                mc.player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)));
+                // Keep the missing pad off the crosshair so the screenshot shows
+                // the full tracer, its endpoint and the unfaded station name.
+                mc.player.setYRot((float) Math.toDegrees(Math.atan2(-delta.x, delta.z)) - 38);
                 mc.player.setXRot(
-                    (float) -Math.toDegrees(Math.atan2(delta.y, Math.hypot(delta.x, delta.z))));
+                    (float) -Math.toDegrees(Math.atan2(delta.y, Math.hypot(delta.x, delta.z))) + 15);
               }
               if (worldTicks == 706) {
                 check(
