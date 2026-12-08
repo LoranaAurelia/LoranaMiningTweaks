@@ -1,4 +1,4 @@
-# 0.1.0-alpha.26 客户端验收
+# 0.1.0-alpha.27 客户端验收
 
 Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1.3。每次使用独立游戏目录，仅列出与交付 JAR 逐字节相同且已通过的组合。
 
@@ -9,6 +9,8 @@ Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1
 | 26.3 | Vulkan | 9.7.0 |
 
 ## 本版核验
+
+检查首页首项的收益链接回调、新配色、六个旧默认颜色的自动迁移，以及自定义颜色和线宽的保留。
 
 ### 方块标签（Alpha 24）
 
