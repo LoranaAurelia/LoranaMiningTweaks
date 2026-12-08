@@ -361,7 +361,8 @@ public final class Probe implements ClientModInitializer {
                           && Lmt.cfg.greenMode == 3
                           && Lmt.cfg.redMode == 3
                           && (Lmt.cfg.greenFill.getArgb() >>> 24) > 150
-                          && (Lmt.cfg.reachFill.getArgb() >>> 24) < 40,
+                          && (Lmt.cfg.reachFill.getArgb() >>> 24) == 64
+                          && (Lmt.cfg.redFill.getArgb() >>> 24) > 150,
                   "preset");
               if (!Boolean.getBoolean("lmt.old")) {
                 for (String name :
