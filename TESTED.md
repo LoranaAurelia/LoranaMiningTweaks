@@ -1,4 +1,4 @@
-# 0.1.0-alpha.29 客户端验收
+# 0.1.0-alpha.30 客户端验收
 
 Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1.3。每次使用独立游戏目录，仅列出与交付 JAR 逐字节相同且已通过的组合。
 
@@ -10,6 +10,8 @@ Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1
 | 26.3 | Vulkan | 9.8.0 |
 
 ## 本版核验
+
+检查两个快捷入口、分组 Made 合计、独立 TPS HUD 注册和单人服务器时间包。离线验证时间窗口、延迟后补包、断流、旧连接和换厅清空。未在 Hypixel 实服测量。
 
 ### 独立缺失指引
 
