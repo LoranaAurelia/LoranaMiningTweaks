@@ -1,4 +1,4 @@
-# 0.1.0-alpha.22 客户端验收
+# 0.1.0-alpha.23 客户端验收
 
 Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1.3。每次使用独立游戏目录，仅列出与交付 JAR 逐字节相同且已通过的组合。
 
@@ -9,6 +9,10 @@ Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1
 | 26.3 | Vulkan | 9.7.0 |
 
 ## 本版核验
+
+### 到账刷新
+
+在相同掉落量下增加 30 秒，核验到账模式保持时薪、关闭后恢复实时值。离线断言覆盖跨批计时、活动独立刷新、价格锁定和存档恢复。
 
 ### 行情与选线
 
