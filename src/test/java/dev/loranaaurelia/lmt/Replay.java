@@ -710,6 +710,35 @@ public final class Replay {
     assert resumed.hudTime(true, false) == 60000
         && resumed.hudTime(true, true) == 45000
         && resumed.elapsed == 70000;
+    var watch = new PadWatch.Pad();
+    Object chunk = new Object();
+    watch.packet(chunk, false);
+    for (int i = 0; i < 80; i++) assert !watch.sample(chunk, false, false);
+    for (int i = 0; i < 50; i++) watch.sample(chunk, true, true);
+    watch.packet(chunk, false);
+    for (int i = 0; i < 35; i++) assert !watch.sample(chunk, false, false);
+    watch.packet(chunk, true);
+    for (int i = 0; i < 45; i++) assert !watch.sample(chunk, true, true);
+    for (int i = 0; i < 30; i++) assert !watch.sample(chunk, true, false);
+    watch.packet(chunk, false);
+    for (int i = 0; i < 23; i++) assert !watch.sample(chunk, false, false);
+    watch.packet(chunk, true);
+    assert !watch.sample(chunk, true, true);
+    watch.packet(chunk, false);
+    assert !watch.sample(null, false, false);
+    for (int i = 0; i < 40; i++) assert !watch.sample(chunk, false, false);
+    watch.packet(chunk, true);
+    for (int i = 0; i < 45; i++) watch.sample(chunk, true, true);
+    for (int i = 0; i < 45; i++) assert !watch.sample(chunk, false, false);
+    watch.packet(chunk, true);
+    for (int i = 0; i < 45; i++) watch.sample(chunk, true, true);
+    watch.packet(chunk, false);
+    for (int i = 0; i < 23; i++) assert !watch.sample(chunk, false, false);
+    assert watch.sample(chunk, false, false);
+    for (int i = 0; i < 100; i++) assert !watch.sample(chunk, false, false);
+    watch.packet(chunk, true);
+    for (int i = 0; i < 5; i++) watch.sample(chunk, true, true);
+    assert !watch.broken;
     geometry();
     liveRules();
     income();

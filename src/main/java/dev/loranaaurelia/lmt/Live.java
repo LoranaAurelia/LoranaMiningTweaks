@@ -34,7 +34,7 @@ final class Live {
 
   Corridors corridor;
   Survey survey;
-  boolean prepared;
+  boolean prepared, awaitMining, repairing;
   int anchor = -1, nearest = -1;
 
   String ore(Minecraft mc, BlockPos pos, Block b) {
@@ -287,6 +287,8 @@ final class Live {
     lastWarp = setupId = NONE;
     empty = 0;
     miningRoute = false;
+    repairing = false;
+    awaitMining = false;
   }
 
   void manual(String arg) {
@@ -302,6 +304,7 @@ final class Live {
     Routes.check((requestedStation >= 0 || arg.equals("auto")) && requestedStation < n, "站号越界");
     if (survey != null) survey.workFrom = survey.workTo = -1;
     manualStation = requestedStation;
+    awaitMining = false;
     var player = Lmt.mc().player;
     manualOrigin =
         requestedStation < 0 || player == null
@@ -381,7 +384,7 @@ final class Live {
 
   boolean preparing(Settings cfg) {
     return Lmt.zone == Ores.Zone.HOLLOWS
-        && (route == null ? cfg.setup : cfg.autoPrepare && !prepared);
+        && (route == null ? cfg.setup : cfg.autoPrepare && (!prepared || repairing));
   }
 
   private void updateSetup(Minecraft mc, Settings cfg, Vec3 eye, boolean moved) {
@@ -567,12 +570,21 @@ final class Live {
     }
     String surveyStatus = null;
     Waypoints.Leg old = leg;
-    if (!cfg.autoPrepare) prepared = false;
+    if (!cfg.autoPrepare) {
+      prepared = false;
+      awaitMining = false;
+    }
     if (route != null && Lmt.zone == Ores.Zone.HOLLOWS) {
       if (survey == null) survey = new Survey(route, corridor);
+      survey.watch.tick(mc, cfg);
+      if (cfg.autoPrepare && survey.watch.lostNow && !repairing) {
+        repairing = true;
+        survey.recheck();
+      }
+      if (!cfg.autoPrepare) repairing = false;
       if (corridor.setMargin(cfg.corridorMargin)) {
         survey.widthChanged();
-        prepared = false;
+        if (awaitMining) prepared = false;
       }
       var feet = mc.player.position();
       nearest = Waypoints.locate(corridor.order, feet, -1, nearest).from();
@@ -593,16 +605,17 @@ final class Live {
           || (landed
               && miningPos != null
               && !ore(mc, miningPos, mc.level.getBlockState(miningPos).getBlock()).isEmpty())) {
-        if (preparing(cfg))
+        if (preparing(cfg) && !repairing)
           Lmt.tell("从 " + Waypoints.number(nearest, corridor.order.size()) + " 开始采矿，本厅收起准备提示");
         prepared = true;
         miningRoute = true;
+        awaitMining = false;
         anchor = nearest;
         manualOrigin = null;
       }
       startedOnPad = null;
       if (preparing(cfg) && landed && anchor < 0) survey.workFrom = survey.workTo = -1;
-      if (preparing(cfg) && landed && nearest == survey.workTo) anchor = nearest;
+      if (preparing(cfg) && landed && manualOrigin == null && !prepared) anchor = nearest;
       else anchor = Waypoints.advance(anchor, nearest, corridor.order.size(), landed);
       // Passing a crossing keeps the intended next station. Actually mining from
       // another pad (or staying there) explicitly rejoins the loop at that pad.
@@ -635,8 +648,11 @@ final class Live {
         setupId = survey.hint;
         if (survey.finished) {
           prepared = true;
+          repairing = false;
+          awaitMining = !miningRoute;
+          setupId = NONE;
           surveyStatus = null;
-          Lmt.tell("全线垫脚和通道已核对，已切回采矿显示");
+          Lmt.tell("全线垫脚、站位和通道余量已核对，准备完成");
         }
       }
     } else {
@@ -722,7 +738,7 @@ final class Live {
     long manual = focus == null ? NONE : focus.id();
     var marks = new ArrayList<Mark>();
     var lines = new ArrayList<Line>();
-    if (!preparing(cfg)) noteMining(mining);
+    if (!preparing(cfg) && !awaitMining) noteMining(mining);
     boolean moved = !Objects.equals(old, leg);
     Vec3 look = mc.player.getLookAngle();
     if (moved
@@ -904,7 +920,10 @@ final class Live {
       movingLock = null;
     }
     Line warp = null;
-    if (!scanning && next != null && ((cfg.alwaysWarp && anchor >= 0) || (guide && empty >= 2))) {
+    if (!scanning
+        && !awaitMining
+        && next != null
+        && ((cfg.alwaysWarp && anchor >= 0) || (guide && empty >= 2))) {
       boolean known = loaded(mc, eye, next);
       var landing = Corridors.state(mc, next);
       boolean ready = known && landing == Corridors.Pad.READY && clear(mc, eye, next);

@@ -6,6 +6,8 @@
     "MiningTargetAccessor",
     "MiningStartMixin",
     "DigPacketMixin",
+    "PadUpdateMixin",
+    "PadChunkMixin",
     "TagFontMixin",
     "TagGlyphMixin",
     "CommandTreeMixin"

@@ -53,6 +53,13 @@ public final class Settings extends Config {
   public boolean autoPrepare = true;
 
   @Switch(
+      title = "垫脚缺失警报",
+      description = "已稳定可用的圆石收到服务器移除更新，并持续缺失后，在本地聊天、屏幕中央和声音提醒。初次缺失和区块重载不报警。",
+      category = "常用",
+      subcategory = "矿路")
+  public boolean padAlarm = true;
+
+  @Switch(
       title = "Bob-omb 建议",
       description = "勘察时用橙色标出建议格。挖空后仍有覆盖价值会保留空位。已结束准备时点「重新勘察」。",
       category = "常用",

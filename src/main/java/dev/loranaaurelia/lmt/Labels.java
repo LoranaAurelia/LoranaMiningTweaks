@@ -149,6 +149,12 @@ final class Labels {
     FrameTimes.frame();
     var mc = Minecraft.getInstance();
     if (Lmt.zone == Ores.Zone.OFF || mc.level == null || mc.player == null) return;
+    drawScene(gui, mc);
+    var watch = PadWatch.current(mc.level);
+    if (watch != null) watch.draw(gui, mc);
+  }
+
+  private static void drawScene(GuiGraphicsExtractor gui, Minecraft mc) {
     var lines = Lmt.live.frame.lines();
     var tags = Lmt.zone == Ores.Zone.HOLLOWS ? Waypoints.tags : List.<Waypoints.Tag>of();
     if (lines.isEmpty() && tags.isEmpty()) return;

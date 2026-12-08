@@ -770,7 +770,9 @@ public final class Lmt implements ClientModInitializer {
                   + " 带行情选线 · config 设置 · debug 状态。/lmt "
                   + Commands.alias);
       case "finish" -> {
+        live.repairing = false;
         live.prepared = true;
+        live.awaitMining = false;
         cfg.getTree().getProp("setup").setAs(false);
         cfg.save();
         tell("已收起本厅准备提示，保留挖掘设置");
@@ -780,6 +782,7 @@ public final class Lmt implements ClientModInitializer {
         boolean on = sub.isEmpty() ? (!cfg.autoPrepare || live.prepared) : sub.equals("on");
         cfg.getTree().getProp("autoPrepare").setAs(on);
         live.prepared = false;
+        live.awaitMining = false;
         if (on && live.survey != null) live.survey.recheck();
         cfg.save();
         tell(on ? "全线勘察与附近准备已开启，完成后自动收起" : "已关闭自动勘察与准备");

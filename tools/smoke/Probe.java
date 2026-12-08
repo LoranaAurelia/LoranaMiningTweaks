@@ -899,13 +899,18 @@ public final class Probe implements ClientModInitializer {
                         + live.survey.regions.size());
                 check(
                     live.frame.lines().size() == 1
-                        && live.frame.lines().getFirst().to().equals(Live.center(nextPad.asLong()))
+                        && live.survey.obstruction != null
+                        && live.frame
+                            .lines()
+                            .getFirst()
+                            .to()
+                            .equals(Live.center(live.survey.obstruction.asLong()))
                         && live.frame.marks().isEmpty()
                         && Math.abs(live.frame.sphere() - 4.4999) < 1e-6
                         && live.lastWarp == Planner.NONE,
                     "setup leaked mining");
                 check(
-                    Waypoints.tags.size() == 4
+                    Waypoints.tags.size() == 5
                         && Waypoints.tags.stream().noneMatch(t -> t.text().contains("M03")),
                     "wrong local labels");
                 check(
@@ -1314,6 +1319,7 @@ public final class Probe implements ClientModInitializer {
                 Lmt.refresh();
                 Lmt.save();
                 trace("alias reset confirmation and undo passed");
+
                 var pair = List.of(new Routes.Pad(100, 170, 100), new Routes.Pad(103, 170, 100));
                 live.select(
                     new Routes.Route("ABC123", "Ready_test", pair, Set.of("Ruby"), null, "test"));
@@ -1607,6 +1613,96 @@ public final class Probe implements ClientModInitializer {
                     "resume after switches");
                 trace("master and income switches preserve ledger, manual pause stays paused");
                 Lmt.save();
+
+                Lmt.cfg.autoPrepare = true;
+                Lmt.cfg.setupTracer = true;
+                Lmt.cfg.padAlarm = true;
+                live.select(
+                    new Routes.Route(
+                        "ABC123",
+                        "Repair_test",
+                        List.of(new Routes.Pad(100, 170, 100), new Routes.Pad(103, 170, 100)),
+                        Set.of("Ruby"),
+                        null,
+                        "test"));
+                live.manual("1");
+                for (int x = 100; x <= 103; x++)
+                  for (int y = 170; y <= 172; y++)
+                    mc.level.setBlock(
+                        new BlockPos(x, y, 100),
+                        y == 170 && (x == 100 || x == 103)
+                            ? Blocks.COBBLESTONE.defaultBlockState()
+                            : Blocks.AIR.defaultBlockState(),
+                        2,
+                        16);
+                mc.level.setBlock(
+                    new BlockPos(101, 170, 100), Blocks.STONE.defaultBlockState(), 2, 16);
+              }
+              if (worldTicks == 597) {
+                check(
+                    !live.prepared
+                        && live.survey.obstruction != null
+                        && live.survey.watch.alerts == 0,
+                    "margin must block without alarm");
+                mc.level.setBlock(
+                    new BlockPos(101, 170, 100), Blocks.AIR.defaultBlockState(), 2, 16);
+              }
+              if (worldTicks == 610) {
+                check(
+                    live.prepared
+                        && live.awaitMining
+                        && !live.preparing(Lmt.cfg)
+                        && live.lastWarp == Planner.NONE
+                        && live.survey.workTo < 0,
+                    "cleared margin held setup or stale warp");
+                mc.level.setServerVerifiedBlockState(
+                    new BlockPos(103, 170, 100), Blocks.AIR.defaultBlockState(), 2);
+              }
+              if (worldTicks == 616)
+                mc.level.setServerVerifiedBlockState(
+                    new BlockPos(103, 170, 100), Blocks.COBBLESTONE.defaultBlockState(), 2);
+              if (worldTicks == 664) {
+                check(
+                    live.survey.watch.alerts == 0 && !live.preparing(Lmt.cfg),
+                    "temporary correction raised alarm");
+                mc.level.setServerVerifiedBlockState(
+                    new BlockPos(103, 170, 100), Blocks.AIR.defaultBlockState(), 2);
+              }
+              if (worldTicks == 706) {
+                check(
+                    live.survey.watch.alerts == 1
+                        && live.survey.watch.tones >= 2
+                        && live.preparing(Lmt.cfg)
+                        && live.survey.workTo == 1,
+                    "confirmed pad alarm and repair");
+                shot(mc);
+              }
+              if (worldTicks == 714)
+                mc.level.setBlock(
+                    new BlockPos(101, 170, 100), Blocks.STONE.defaultBlockState(), 2, 16);
+              if (worldTicks == 715)
+                mc.level.setServerVerifiedBlockState(
+                    new BlockPos(103, 170, 100), Blocks.COBBLESTONE.defaultBlockState(), 2);
+              if (worldTicks == 728) {
+                check(
+                    live.preparing(Lmt.cfg)
+                        && live.survey.obstruction != null
+                        && live.survey.watch.alerts == 1,
+                    "repair ignored remaining margin");
+                mc.level.setBlock(
+                    new BlockPos(101, 170, 100), Blocks.AIR.defaultBlockState(), 2, 16);
+              }
+              if (worldTicks == 744) {
+                check(
+                    live.survey.watch.alerts == 1
+                        && live.survey.watch.repair < 0
+                        && !live.preparing(Lmt.cfg)
+                        && live.lastWarp == Planner.NONE
+                        && live.survey.workTo < 0,
+                    "repair did not stop");
+                trace(
+                    "Full margin handoff, transient rejection, confirmed pad loss and repair"
+                        + " passed");
                 trace(
                     "PASS real client config, buttons, native screen, Enter, 36 stations, world"
                         + " overlays and sessions");
