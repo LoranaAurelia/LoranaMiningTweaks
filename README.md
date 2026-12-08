@@ -1,6 +1,10 @@
 # Lorana’s Mining Tweaks
 
-Fabric 客户端 · 0.1.0 Alpha 21 · 中文设置 · Java 25
+Fabric 客户端 · 0.1.0 Alpha 22 · 中文设置 · Java 25
+
+[下载最新版本](https://github.com/LoranaAurelia/LoranaMiningTweaks/releases/latest) · [桃枝矿路台](https://skb-mining-route.xuetao.host/)
+
+游戏内输入 `/loranamt profit`，点击本地聊天里的「打开收益计算」即可带入当前六种宝石报价。
 
 已在隔离的 Fabric 图形客户端和单人世界验证主要流程。采矿指引和范围球默认关闭，加载矿路后自动勘察。所有操作都由玩家完成。请先阅读 [Hypixel 模组规则](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications)。实时提示存在服务器规则风险，未获得官方许可保证。
 
@@ -73,6 +77,14 @@ OneConfig → 引导 → 宝石 / 矿石可逐项选择 12 种宝石、秘银、
 4. 可从任意站开始。离路线较远时先指向接入点。若站位识别有误，用 `/loranamt station 站号` 指定当前站，或用 `station auto` 恢复自动识别。
 
 ### 勘察和准备
+
+### Alpha 22 · 带行情选线
+
+输入 `/loranamt profit` 或 `/lmt profit`，也可以在 OneConfig → 常用 → 本次收益点击「生成收益链接」。按 T 打开聊天栏，点击「打开收益计算」或「复制链接」。只在客户端显示，打开网页时可能需要确认。
+
+链接一次带入六种 Flawless 税前报价，按 LMT 当前即卖或挂单方式取价。网站自行扣税并比较 NPC 保底。可对应的税率会同步为常规或 Derpy 和 Flipper 等级。缺价会明确提示，空项由网站按 NPC 估值。链接是生成时的快照，需要最新行情时重新生成。即使 HUD 按 Fine 估价，链接也读取 Flawless 市场。
+
+紧凑 HUD 第三个数字是单位净价。SkyHanni 更换行情表后，下一次 HUD 更新自动重估本场收益。同一批次每件商品只读取一次买卖双边价格。计时与产量独立更新。LMT 不额外轮询 Bazaar 网络接口。
 
 ### Alpha 21 · 收尾朝向下一跳
 
@@ -254,6 +266,8 @@ Gemstones 标题旁标注 Fine 或 Flawless，Metals 按原矿，Mining Fiesta �
 ## 开发
 
 [设计目标](SPEC.md) · [迁移手册](spec/PORTING.md) · [启用版本](spec/targets.json) · [依赖候选](spec/dependency-candidates.json)
+
+GitHub Actions 的 **Mod Build** 在分支推送、拉取请求或手动运行时验证依赖、编译所有目标并上传通用 JAR 和 SHA-256。发布时推送与 build.gradle 一致的版本标签，例如 `v0.1.0-alpha.22`。**Mod Release** 会重新构建、校验标签并创建 GitHub Release，供站点的 latest 链接下载。Alpha 包也作为最新可下载版本发布。手动重跑发布时选择对应标签。
 
 业务代码使用 Java 25。Kotlin 运行库由前置提供。`Screens` 在首次使用时解析界面访问接口。站号从世界锚点逐帧投影至 HUD。构建对比各版本编译出的每一个类和资源，若内容不一致则停止打通用包。26.4 暂缓。新增目标先补候选与清单，再核对 UI 适配、桥接及渲染，并同步检查通用包的前置版本下限。
 

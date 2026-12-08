@@ -3,6 +3,9 @@ import os,json,sys,zipfile,shutil,tempfile,subprocess
 from pathlib import Path
 from hidden import run
 root=Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0,str(root/'tools'))
+from lmt_version import JAR,VERSION
 game=sys.argv[1];lane='26.1' if game.startswith('26.1.') else game
 mc=root/('mc'+lane.replace('.','_'))
 cache=Path.home()/'.gradle/caches'
@@ -23,7 +26,7 @@ for mod,variants in snap['artifacts'].items():
   assert hashlib.sha512(f.read_bytes()).hexdigest()==alt['sha512']
   print('alternate',f.name,flush=True)
  shutil.copyfile(f,mods/f.name)
-jar=root/'build/libs/loranamt-0.1.0-alpha.21+mc26.jar'
+jar=root/'build/libs'/JAR
 bench='--frames' in sys.argv
 compile_jar=jar
 if bench and '--baseline16' in sys.argv:

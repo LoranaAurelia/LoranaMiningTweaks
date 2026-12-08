@@ -2,9 +2,10 @@
 from pathlib import Path
 import json,zipfile,hashlib,shutil,sys
 root=Path(__file__).resolve().parents[1]
-out=root.parent/'LMT-0.1.0-alpha.21'
+from lmt_version import VERSION,JAR,LABEL
+out=root.parent/f'LMT-{VERSION}'
 lanes=json.loads((root/'spec/targets.json').read_text())['active']
-jar=root/'build/libs/loranamt-0.1.0-alpha.21+mc26.jar'
+jar=root/'build/libs'/JAR
 with zipfile.ZipFile(jar) as z:
  assert z.testzip() is None
  meta=json.loads(z.read('fabric.mod.json'))
@@ -14,8 +15,8 @@ with zipfile.ZipFile(jar) as z:
  assert "survey.zip" in z.namelist()
  assert len(z.namelist())==len(set(z.namelist()))
 jars=[jar]
-sources=[root/n for n in ['README.md','SPEC.md','settings.gradle','build.gradle','gradle.properties','gradle-low.py','.gitignore','tools/deps.py','tools/catalog.py','tools/survey.py','tools/patches.py','tools/check_income.py','tools/package.py']]
-for name in ['gradle/wrapper','src','spec','research','tools/smoke']:
+sources=[root/n for n in ['README.md','SPEC.md','settings.gradle','build.gradle','gradle.properties','gradle-low.py','.gitignore','tools/lmt_version.py','tools/deps.py','tools/catalog.py','tools/survey.py','tools/patches.py','tools/check_income.py','tools/package.py']]
+for name in ['.github/workflows','gradle/wrapper','src','spec','research','tools/smoke']:
  sources.extend(f for f in sorted((root/name).rglob('*')) if f.is_file() and '__pycache__' not in f.parts and not f.is_symlink())
 sources.append(root/'TESTED.md')
 print(out,len(sources),'source files',*[f.name for f in jars])
@@ -32,6 +33,6 @@ def archive(name,files,base):
  with zipfile.ZipFile(out/name,'x',zipfile.ZIP_DEFLATED) as z:
   for f in files:z.write(f,f.relative_to(base).as_posix())
  with zipfile.ZipFile(out/name) as z:assert z.testzip() is None
-archive('LMT-Alpha21-source.zip',sources,root)
+archive(f'LMT-{LABEL}-source.zip',sources,root)
 
 (out/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+ '  '+f.relative_to(out).as_posix()+'\n' for f in sorted(out.rglob('*')) if f.is_file()),'ascii')

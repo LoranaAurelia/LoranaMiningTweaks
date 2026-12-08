@@ -664,6 +664,24 @@ public final class Replay {
 
   public static void main(String[] args) throws Exception {
     if (!Replay.class.desiredAssertionStatus()) throw new AssertionError("Enable assertions");
+    var link = MarketLink.build(k -> k.equals("FLAWLESS_TOPAZ_GEM") ? 2650000.5 : 3000000, 4.5);
+    assert link.uri()
+        .toString()
+        .equals(
+            "https://skb-mining-route.xuetao.host/?mode=best&panel=marketPanel&pTopaz=2.6500005&pRuby=3&pJade=3&pAmber=3&pSapphire=3&pAmethyst=3&flipper=1&taxMode=derpy");
+    assert link.missing().isEmpty() && link.taxMatched();
+    var partial = MarketLink.build(k -> k.equals("FLAWLESS_JADE_GEM") ? 1250000 : Double.NaN, 1.37);
+    assert !partial.taxMatched()
+        && partial.missing().size() == 5
+        && partial.uri().getQuery().endsWith("&pJade=1.25");
+    var msg = MarketLink.message(link, true);
+    assert msg.getSiblings().getFirst().getStyle().getClickEvent()
+            instanceof net.minecraft.network.chat.ClickEvent.OpenUrl u
+        && u.uri().equals(link.uri());
+    assert msg.getSiblings().getLast().getStyle().getClickEvent()
+            instanceof net.minecraft.network.chat.ClickEvent.CopyToClipboard c
+        && c.value().equals(link.uri().toString());
+    assert !MarketLink.message(MarketLink.build(k -> 0, 1), false).getString().contains("打开收益计算");
     geometry();
     liveRules();
     income();

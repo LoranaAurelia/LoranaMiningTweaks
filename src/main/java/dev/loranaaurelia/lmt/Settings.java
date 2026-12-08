@@ -34,6 +34,16 @@ public final class Settings extends Config {
       subcategory = "本次收益")
   public boolean trackIncome = true;
 
+  @Button(
+      title = "带行情选矿路",
+      text = "生成收益链接",
+      description = "按当前即卖或挂单方式读取六种 Flawless 税前价。关闭设置后在聊天栏点击链接打开网页。",
+      category = "常用",
+      subcategory = "本次收益")
+  public void profitLink() {
+    run("profit");
+  }
+
   // Single backing properties keep OneConfig and chat changes in sync.
   @Switch(
       title = "全线勘察与准备",

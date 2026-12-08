@@ -2,10 +2,13 @@
 from pathlib import Path
 import re,json
 root=Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0,str(root/'tools'))
+from lmt_version import JAR,VERSION
 passed=set()
 for p in (root/'.deps').glob('smoke-*/instance/probe.log'):
  d=p.parent
- jar=next((d/'mods').glob('loranamt-0.1.0-alpha.21+mc26.jar'),None)
+ jar=next((d/'mods').glob(JAR),None)
  if not jar:continue
  built=root/'build/libs'/jar.name
  if not built.exists() or jar.read_bytes()!=built.read_bytes():continue
@@ -14,7 +17,7 @@ for p in (root/'.deps').glob('smoke-*/instance/probe.log'):
  log=(d/'stdout.log').read_text('utf8',errors='replace')
  if 'PASS real client' not in text or 'FAIL ' in text or 'Game crashed!' in log:continue
  if re.search(r'\bat (?:knot//)?dev\.loranaaurelia\.lmt\.',log):raise RuntimeError('Review '+str(d))
- for token in ['mixed offer NPC row screenshot','default icon rows and visible sale channels passed','compact ore and Fiesta layouts retained all columns','Fiesta counts, overlap, independent rate and gemstone subtotal passed','signed compression, genuine Fine, last update and Pristine passed','pad mining exits setup locally and keeps next warp alongside two mining lines','outgoing dig observer started clock without attack key','CH return restored local mining during unfinished survey','first glass clock running before break and drops','alias execution, merged Tab, local codes and both collisions passed','independent sphere in free and setup views, toggle and radius passed','dug hint retained with world label after turning','player stayed at M04 while M05 was built and cleared, tracer advanced to M01','setup skips complete M03-M04, points at M05 center and separates passage color','whole survey 36 pads, one work label, reference and custom fallback passed','alias reset confirmation and undo passed','instant sell price 2777777 passed, offer and cached tax passed','local sack to HUD, 3 percent filter, tax, Fine and offer passed','world break clock passed','inventory gain and slot move passed','buttons=33 HUDs=1','combined survey, orange hint, missing pad, blockage and automatic handoff passed','OneConfig common switches, resume, reset, undo and station controls passed','landing green independent of ore and approach, red only with obstructed headroom','survey clearance only passed','visible full targets passed','glass occlusion and promotion passed','Dwarven hide and CH resume passed','17 ore switches, route preset, Ruby-only and clear passed','normal full loop: 36 blocks without distant labels','local setup problems only passed','width=5.0 mode=3','actual mining retarget, reset, first batch, Idle and second batch passed','master and income switches preserve ledger, manual pause stays paused','wide corridor rejects a side blocker missed by the center ray','contrast defaults and custom style preservation passed','M03 to M04 retained passing M12 with all pads and extra tag','client command registered','lines=2 HUD columns=2','active=true','SkyHanni location allowlist passed','PASS free mining, hidden setup, compact tags and Etherwarp transitions','leaving mining areas suspended overlays and kept data','Mineshaft guide with loaded CH route hidden passed','native confirmation button reloaded route','new solves=0','PASS real client']:
+ for token in ['Market snapshot rollover and six Flawless fields passed','mixed offer NPC row screenshot','default icon rows and visible sale channels passed','compact ore and Fiesta layouts retained all columns','Fiesta counts, overlap, independent rate and gemstone subtotal passed','signed compression, genuine Fine, last update and Pristine passed','pad mining exits setup locally and keeps next warp alongside two mining lines','outgoing dig observer started clock without attack key','CH return restored local mining during unfinished survey','first glass clock running before break and drops','alias execution, merged Tab, local codes and both collisions passed','independent sphere in free and setup views, toggle and radius passed','dug hint retained with world label after turning','player stayed at M04 while M05 was built and cleared, tracer advanced to M01','setup skips complete M03-M04, points at M05 center and separates passage color','whole survey 36 pads, one work label, reference and custom fallback passed','alias reset confirmation and undo passed','instant sell price 2777777 passed, offer and cached tax passed','local sack to HUD, 3 percent filter, tax, Fine and offer passed','world break clock passed','inventory gain and slot move passed','buttons=34 HUDs=1','combined survey, orange hint, missing pad, blockage and automatic handoff passed','OneConfig common switches, resume, reset, undo and station controls passed','landing green independent of ore and approach, red only with obstructed headroom','survey clearance only passed','visible full targets passed','glass occlusion and promotion passed','Dwarven hide and CH resume passed','17 ore switches, route preset, Ruby-only and clear passed','normal full loop: 36 blocks without distant labels','local setup problems only passed','width=5.0 mode=3','actual mining retarget, reset, first batch, Idle and second batch passed','master and income switches preserve ledger, manual pause stays paused','wide corridor rejects a side blocker missed by the center ray','contrast defaults and custom style preservation passed','M03 to M04 retained passing M12 with all pads and extra tag','client command registered','lines=2 HUD columns=2','active=true','SkyHanni location allowlist passed','PASS free mining, hidden setup, compact tags and Etherwarp transitions','leaving mining areas suspended overlays and kept data','Mineshaft guide with loaded CH route hidden passed','native confirmation button reloaded route','new solves=0','PASS real client']:
   if token not in text:raise RuntimeError('Incomplete '+str(d)+' '+token)
  ledgers=[json.loads(f.read_text('utf8')) for f in (d/'config/loranamt-data/sessions').glob('*.json')]
  assert any(l.get('totals')=={'RUBY':32000} and l['items']=={'FINE_RUBY_GEM':5} and l['bySource']['SACKS']==l['items'] and l['elapsed']>0 and not l['paused'] for l in ledgers),d
@@ -24,14 +27,18 @@ for p in (root/'.deps').glob('smoke-*/instance/probe.log'):
  renderer=api.group(1) if api else ('OpenGL' if game.startswith('26.1') else 'unknown')
  sh=next((d/'mods').glob('SkyHanni-*.jar')).name.split('-')[1]
  passed.add((game,renderer,sh))
-print('# Alpha 21 客户端验收\n')
+print(f'# {VERSION} 客户端验收\n')
 print('Windows · JDK 25 · Fabric Loader 0.20.1 · OneConfig 1.11.0 · PolyCompose 3.1.3。每次使用独立游戏目录，仅列出与交付 JAR 逐字节相同且已通过的组合。\n')
 print('| Minecraft | 图形后端 | SkyHanni |\n|---|---|---|')
 for game,renderer,sh in sorted(passed):print(f'| {game} | {renderer} | {sh} |')
 print("""
 ## 本版核验
 
-### 收尾方向与玻璃板
+### 行情与选线
+
+使用隔离的 SkyHanni 测试行情检查同一批报价复用、整表更新、即卖和挂单方向、六种 Flawless 参数、命令补全和 OneConfig 按钮。离线断言另测缺价、税率、打开与复制链接。没有向服务器发送聊天消息。
+
+### 收尾方向与玻璃板（Alpha 21 回放）
 
 固定 D5JYHP、ZHYQ65 共 64 站、2,025 格，按真实站序取下一跳圆石中心。每站共用同一段挖掘过程，剩 8 格时分别关闭和开启收尾偏好。三轮对照的原始逐站数据在 research/comfort/exit21-1.txt 至 exit21-3.txt。0 表示关闭，1 表示开启。三轮复用同一批站位，只用于观察搜索时间限制带来的波动。
 
@@ -83,4 +90,4 @@ print("""
 - 本次没有登录 Hypixel 或测试 Linux。上表只列本版实际启动的客户端组合。
 """)
 
-print('\n## 历史转头测试（Alpha 16–18，未重测 Alpha 21）\n\nWindows，26.2 OpenGL，关闭垂直同步，上限 240 FPS。固定站位，视角左右和上下摆动。36 站路线常驻，密集场景有 35 格玻璃和玻璃板，每 5 tick 改变一格。每种设置预热 90 tick 后记录约 10 秒。A、B 是前后两次仅路线对照。数值包含整个游戏及其他前置的耗时。\n\n| 版本 | 设置 | 帧数 | P50 ms | P95 ms | P99 ms | 最大 ms | 超过 33 ms |\n|---|---|---:|---:|---:|---:|---:|---:|\n| 16 | 仅路线 A | 2440 | 4.179 | 6.133 | 7.153 | 21.107 | 0 |\n| 16 | 默认描边与双目标 | 2411 | 4.180 | 6.194 | 7.293 | 23.033 | 0 |\n| 16 | 贴面与双目标 | 2408 | 4.186 | 6.037 | 6.932 | 21.586 | 0 |\n| 16 | 仅路线 B | 2412 | 4.189 | 5.837 | 6.510 | 26.231 | 0 |\n| 17.1 | 仅路线 A | 2413 | 4.188 | 6.136 | 7.103 | 19.700 | 0 |\n| 17.1 | 默认描边与双目标 | 2402 | 4.194 | 6.168 | 7.052 | 20.666 | 0 |\n| 17.1 | 贴面与双目标 | 2405 | 4.189 | 6.050 | 7.173 | 26.358 | 0 |\n| 17.1 | 仅路线 B | 2390 | 4.189 | 5.919 | 6.889 | 22.953 | 0 |\n| 18 | 仅路线 A | 2427 | 4.181 | 6.015 | 6.557 | 24.544 | 0 |\n| 18 | 默认描边与双目标 | 2402 | 4.183 | 5.981 | 6.843 | 19.865 | 0 |\n| 18 | 贴面与双目标 | 2402 | 4.187 | 5.888 | 6.750 | 22.389 | 0 |\n| 18 | 仅路线 B | 2402 | 4.187 | 5.810 | 6.563 | 23.719 | 0 |\n\n每项只有一轮，后台负载也可能变化。小幅差异不足以证明普遍提速。此测试不包含大型整合包、真实大厅和 Linux 驱动。帧间隔也不能单独衡量标签相对世界的稳定性。\n')
+print('\n## 历史转头测试（Alpha 16–18，本版未重测）\n\nWindows，26.2 OpenGL，关闭垂直同步，上限 240 FPS。固定站位，视角左右和上下摆动。36 站路线常驻，密集场景有 35 格玻璃和玻璃板，每 5 tick 改变一格。每种设置预热 90 tick 后记录约 10 秒。A、B 是前后两次仅路线对照。数值包含整个游戏及其他前置的耗时。\n\n| 版本 | 设置 | 帧数 | P50 ms | P95 ms | P99 ms | 最大 ms | 超过 33 ms |\n|---|---|---:|---:|---:|---:|---:|---:|\n| 16 | 仅路线 A | 2440 | 4.179 | 6.133 | 7.153 | 21.107 | 0 |\n| 16 | 默认描边与双目标 | 2411 | 4.180 | 6.194 | 7.293 | 23.033 | 0 |\n| 16 | 贴面与双目标 | 2408 | 4.186 | 6.037 | 6.932 | 21.586 | 0 |\n| 16 | 仅路线 B | 2412 | 4.189 | 5.837 | 6.510 | 26.231 | 0 |\n| 17.1 | 仅路线 A | 2413 | 4.188 | 6.136 | 7.103 | 19.700 | 0 |\n| 17.1 | 默认描边与双目标 | 2402 | 4.194 | 6.168 | 7.052 | 20.666 | 0 |\n| 17.1 | 贴面与双目标 | 2405 | 4.189 | 6.050 | 7.173 | 26.358 | 0 |\n| 17.1 | 仅路线 B | 2390 | 4.189 | 5.919 | 6.889 | 22.953 | 0 |\n| 18 | 仅路线 A | 2427 | 4.181 | 6.015 | 6.557 | 24.544 | 0 |\n| 18 | 默认描边与双目标 | 2402 | 4.183 | 5.981 | 6.843 | 19.865 | 0 |\n| 18 | 贴面与双目标 | 2402 | 4.187 | 5.888 | 6.750 | 22.389 | 0 |\n| 18 | 仅路线 B | 2402 | 4.187 | 5.810 | 6.563 | 23.719 | 0 |\n\n每项只有一轮，后台负载也可能变化。小幅差异不足以证明普遍提速。此测试不包含大型整合包、真实大厅和 Linux 驱动。帧间隔也不能单独衡量标签相对世界的稳定性。\n')

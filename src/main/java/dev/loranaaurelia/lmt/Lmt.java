@@ -288,21 +288,26 @@ public final class Lmt implements ClientModInitializer {
     if (Ledger.special(id) || first && !ledger.totals.isEmpty()) refresh();
   }
 
+  static Ledger.Tax currentTax() {
+    return Ledger.tax(
+        cfg.autoTax,
+        cfg.autoTax && hanni != null ? hanni.marketTax(false) : Double.NaN,
+        cfg.flipper,
+        cfg.derpy);
+  }
+
   static void refresh() {
     ledger.select(cfg.minimumShare, cfg.countOnly);
     boolean offer = cfg.sellMode == 1;
-    tax =
-        Ledger.tax(
-            cfg.autoTax,
-            cfg.autoTax && hanni != null ? hanni.taxPercent() : Double.NaN,
-            cfg.flipper,
-            cfg.derpy);
+    tax = currentTax();
+    var quotes = hanni == null ? null : hanni.snapshot();
     sales.clear();
     prices.clear();
     var venues = new HashMap<String, String>();
     for (String k : ledger.totals.keySet()) {
       // Normalize the quote to one Flawless (or one raw metal) before comparing like units.
-      double q = hanni == null ? Double.NaN : hanni.quote(Ledger.product(k, cfg.priceFine), offer);
+      double q =
+          quotes == null ? Double.NaN : quotes.quote(Ledger.product(k, cfg.priceFine), offer);
       q *= Ledger.unit(k, false) / Ledger.unit(k, cfg.priceFine);
       var sale = Ledger.sale(k, q, tax, offer);
       sales.put(k, sale);
@@ -323,7 +328,7 @@ public final class Lmt implements ClientModInitializer {
     var eventQuotes = new LinkedHashMap<String, Ledger.Sale>();
     if (cfg.fiesta || !ledger.fiestaItems.isEmpty())
       for (String id : Ledger.SPECIAL) {
-        double q = hanni == null ? Double.NaN : hanni.quote(id, offer);
+        double q = quotes == null ? Double.NaN : quotes.quote(id, offer);
         var sale = Ledger.sale(id, q, tax, offer);
         eventQuotes.put(id, sale);
         if (cfg.fiesta) {
@@ -731,10 +736,11 @@ public final class Lmt implements ClientModInitializer {
         live.skip = old;
       }
       case "ores" -> cfg.selectOres(sub);
+      case "profit" -> MarketLink.show();
       case "help" ->
           tell(
-              "用 Tab 选择子命令。短码 [self/melody/sct/waypointer] 下载 · survey 切换全线勘察 · reset 清零收益 · config"
-                  + " 设置 · debug 状态。/lmt "
+              "用 Tab 选择子命令。短码 [self/melody/sct/waypointer] 下载 · survey 切换全线勘察 · reset 清零收益 · profit"
+                  + " 带行情选线 · config 设置 · debug 状态。/lmt "
                   + Commands.alias);
       case "finish" -> {
         live.prepared = true;
@@ -844,6 +850,7 @@ public final class Lmt implements ClientModInitializer {
                   + " ms\n"
                   + warning);
       case "prices" -> {
+        if (cfg.autoTax && hanni != null) hanni.marketTax(true);
         refresh();
         StringBuilder s =
             new StringBuilder(IncomeHud.footer + "\n")

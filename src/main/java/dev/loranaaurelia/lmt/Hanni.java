@@ -1,9 +1,11 @@
 package dev.loranaaurelia.lmt;
 
 import at.hannibal2.skyhanni.data.HypixelData;
+import at.hannibal2.skyhanni.data.bazaar.HypixelBazaarFetcher;
 import at.hannibal2.skyhanni.features.inventory.bazaar.*;
+import at.hannibal2.skyhanni.utils.NeuInternalName;
 import java.lang.reflect.Method;
-import java.util.Arrays;
+import java.util.*;
 
 /** Kotlin value-class mangling is isolated here and resolved once at startup. */
 public final class Hanni {
@@ -30,13 +32,65 @@ public final class Hanni {
     }
   }
 
-  private final Method price = method(BazaarApi.class, "getBazaarData-", 1);
+  // SkyHanni publishes each completed fetch by replacing this map. Pin one
+  // generation per HUD pass or link so a mid-pass refresh cannot mix prices.
+  private Quotes current = new Quotes(Map.of());
 
-  private static Method method(Class<?> owner, String prefix, int n) {
-    return Arrays.stream(owner.getMethods())
-        .filter(m -> m.getName().startsWith(prefix) && m.getParameterCount() == n)
-        .findFirst()
-        .orElseThrow();
+  Quotes snapshot() {
+    try {
+      var next = HypixelBazaarFetcher.INSTANCE.getLatestProductInformation();
+      if (next != current.book) current = new Quotes(next);
+    } catch (RuntimeException | LinkageError e) {
+      Lmt.warning = "SkyHanni 行情不可用 " + e;
+      current = new Quotes(Map.of());
+    }
+    return current;
+  }
+
+  static final class Quotes {
+    private record Sides(double bid, double ask) {}
+
+    private static final Sides EMPTY = new Sides(Double.NaN, Double.NaN);
+    private static final Method BOX =
+        Arrays.stream(NeuInternalName.class.getMethods())
+            .filter(m -> m.getName().equals("box-impl") && m.getParameterCount() == 1)
+            .findFirst()
+            .orElseThrow();
+    private final Map<NeuInternalName, BazaarData> book;
+    private final Map<String, Sides> read = new HashMap<>();
+
+    Quotes(Map<NeuInternalName, BazaarData> book) {
+      this.book = book;
+    }
+
+    double quote(String key, boolean offer) {
+      var sides = read.computeIfAbsent(key, this::readOnce);
+      return offer ? sides.ask : sides.bid;
+    }
+
+    private Sides readOnce(String id) {
+      try {
+        var q = book.get(BOX.invoke(null, id));
+        return q == null ? EMPTY : new Sides(q.getInstantSellPrice(), q.getInstantBuyPrice());
+      } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+        Lmt.warning = "SkyHanni 行情不可用 " + e;
+        return EMPTY;
+      }
+    }
+  }
+
+  private Quotes taxed;
+  private long taxedProfile = -1;
+  private double cachedTax;
+
+  double marketTax(boolean force) {
+    Quotes q = snapshot();
+    if (force || taxed != q || taxedProfile != Lmt.profileGeneration) {
+      cachedTax = taxPercent();
+      taxed = q;
+      taxedProfile = Lmt.profileGeneration;
+    }
+    return cachedTax;
   }
 
   String profile() {
@@ -63,13 +117,6 @@ public final class Hanni {
   }
 
   double quote(String key, boolean offer) {
-    try {
-      var q = (BazaarData) price.invoke(BazaarApi.INSTANCE, key);
-      // A matching sell offer joins the lowest ask, i.e. the instant BUY side.
-      return q == null ? Double.NaN : offer ? q.getInstantBuyPrice() : q.getInstantSellPrice();
-    } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-      Lmt.warning = "SkyHanni 行情不可用 " + e;
-      return Double.NaN;
-    }
+    return snapshot().quote(key, offer);
   }
 }

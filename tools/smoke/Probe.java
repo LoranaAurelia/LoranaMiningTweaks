@@ -93,6 +93,23 @@ public final class Probe implements ClientModInitializer {
           Map.of(key, new BazaarData("Topaz", 3333333, 2777777, product)));
       check(Lmt.hanni.quote(id) == 2777777, "wrong Bazaar side or missing product");
       check(Lmt.hanni.quote(id, true) == 3333333, "wrong offer side");
+      var first = Lmt.hanni.snapshot();
+      check(first == Lmt.hanni.snapshot(), "same market generation");
+      var all = new java.util.HashMap<NeuInternalName, BazaarData>();
+      for (String gem : MarketLink.GEMS) {
+        String sku = Ledger.product(gem.toUpperCase(java.util.Locale.ROOT), false);
+        all.put(key(sku), price(sku, 3555555, 2999999));
+      }
+      fetcher.setLatestProductInformation(all);
+      var fresh = Lmt.hanni.snapshot();
+      check(
+          first != fresh && first.quote(id, false) == 2777777 && fresh.quote(id, false) == 2999999,
+          "generation rollover");
+      var link = MarketLink.build(k -> fresh.quote(k, true), 1.125);
+      check(
+          link.missing().isEmpty() && link.uri().getQuery().contains("pTopaz=3.555555"),
+          "six offer fields");
+      trace("Market snapshot rollover and six Flawless fields passed");
       var storage = at.hannibal2.skyhanni.data.ProfileStorageData.INSTANCE;
       var original = storage.getPlayerSpecific();
       try {
@@ -228,6 +245,8 @@ public final class Probe implements ClientModInitializer {
     check(
         d.getRoot().getChild("lmt") != null && ui.getRoot().getChild("lmt") != null,
         "missing alias " + Commands.alias);
+    suggests(ui, s, "lmt pro", "profit");
+    suggests(ui, s, "loranamt pro", "profit");
     suggests(ui, s, "lmt res", "reset");
     suggests(ui, s, "lmt sur", "survey");
     suggests(ui, s, "loranamt stats r", "reset");
@@ -358,6 +377,8 @@ public final class Probe implements ClientModInitializer {
                 for (String cmd :
                     List.of("stats reset", "stats undo", "station prev", "station next"))
                   check(cmd.equals(Lmt.commands.poll()), "OneConfig action " + cmd);
+                ((Runnable) tree.get("profitLink").getMetadata("runnable")).run();
+                check("profit".equals(Lmt.commands.poll()), "profit link button");
                 trace("OneConfig common switches, resume, reset, undo and station controls passed");
               }
               Lmt.cfg.code = "zhyq65";
@@ -558,6 +579,17 @@ public final class Probe implements ClientModInitializer {
                     IncomeHud.columns.equals(
                         List.of(new Ledger.Column("RUBY", "40.00", "1.00", "79.20m", "1.98m"))),
                     "wrong HUD " + IncomeHud.columns);
+                var originalBook = HypixelBazaarFetcher.INSTANCE.getLatestProductInformation();
+                HypixelBazaarFetcher.INSTANCE.setLatestProductInformation(
+                    Map.of(key(r), price(r, 3300000, 3000000)));
+                Lmt.refresh();
+                check(
+                    IncomeHud.unitPrices.get("RUBY").equals("2.97m")
+                        && IncomeHud.columns.getFirst().hourly().equals("118.80m"),
+                    "HUD did not reprice existing units");
+                HypixelBazaarFetcher.INSTANCE.setLatestProductInformation(originalBook);
+                Lmt.refresh();
+                check(IncomeHud.unitPrices.get("RUBY").equals("1.98m"), "restored price");
                 Lmt.cfg.priceFine = true;
                 Lmt.refresh();
                 check(Lmt.prices.get("RUBY") == 2376000, "Fine normalization");

@@ -103,8 +103,8 @@ public final class Commands {
   static LiteralArgumentBuilder<FabricClientCommandSource> root(String name) {
     var root = literal(name).executes(RUN);
     for (String action :
-        "add config list unload sync replan skip debug prices undo reset finish help".split(" "))
-      root.then(literal(action).executes(RUN));
+        "add config list unload sync replan skip debug prices profit undo reset finish help"
+            .split(" ")) root.then(literal(action).executes(RUN));
     root.then(literal("hud").executes(RUN).then(literal("edit").executes(RUN)));
     for (String flag : List.of("guide", "reach", "sphere", "setup"))
       root.then(choices(flag, "on", "off"));
