@@ -412,6 +412,10 @@ public final class Probe implements ClientModInitializer {
                 for (String cmd :
                     List.of("stats reset", "stats undo", "station prev", "station next"))
                   check(cmd.equals(Lmt.commands.poll()), "OneConfig action " + cmd);
+                check(
+                    "profitLink".equals(tree.map.keySet().iterator().next()),
+                    "profit link must be first");
+                trace("Profit shortcut first");
                 ((Runnable) tree.get("profitLink").getMetadata("runnable")).run();
                 check("profit".equals(Lmt.commands.poll()), "profit link button");
                 trace("OneConfig common switches, resume, reset, undo and station controls passed");

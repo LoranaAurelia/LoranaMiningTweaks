@@ -39,7 +39,7 @@ public final class Settings extends Config {
       text = "生成收益链接",
       description = "按当前即卖或挂单方式读取六种 Flawless 税前价。关闭设置后在聊天栏点击链接打开网页。",
       category = "常用",
-      subcategory = "本次收益")
+      subcategory = "快捷操作")
   public void profitLink() {
     run("profit");
   }
@@ -689,6 +689,15 @@ public final class Settings extends Config {
 
   @Override
   protected void onInitialized(org.polyfrost.oneconfig.api.config.v1.Tree tree) {
+    // OneConfig collects annotated methods after fields. Pin the existing action
+    // before grouping, including for profiles that need no style migration.
+    // Tree.map is read-only. Reinsert the same nodes through the public API
+    // to retain their values, callbacks and relative order.
+    if (tree.get("profitLink") != null) {
+      for (String key : java.util.List.copyOf(tree.map.keySet())) {
+        if (!key.equals("profitLink")) tree.set(key, tree.remove(key));
+      }
+    }
     if (reachStyleRevision >= 4) return;
     if (reachStyleRevision < 3) migrateLegacyModes();
     boolean oldDefault =

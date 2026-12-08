@@ -1,6 +1,6 @@
 # Lorana’s Mining Tweaks
 
-Fabric 客户端 · 0.1.0 Alpha 25 · 中文设置 · Java 25
+Fabric 客户端 · 0.1.0 Alpha 26 · 中文设置 · Java 25
 
 [下载最新版本](https://github.com/LoranaAurelia/LoranaMiningTweaks/releases/latest) · [桃枝矿路台](https://skb-mining-route.xuetao.host/)
 
@@ -78,6 +78,10 @@ OneConfig → 引导 → 宝石 / 矿石可逐项选择 12 种宝石、秘银、
 
 ### 勘察和准备
 
+### Alpha 26 · 首页快捷操作
+
+打开 LMT 设置，第一项就是「带行情选矿路」。点击「生成收益链接」后，从本地聊天打开网页。
+
 ### Alpha 25 · 自动跟随 Cole
 
 在 OneConfig → 收益中打开「自动跟随 Cole」。它会接管手动开关，在 Cole 任期内显示并统计 Glossy Gemstone 和 Refined Mineral。其他市长期间，若 SkyHanni 标记 Mining Fiesta 特权生效，也会开启。候选人不算，不要求正处于活动时段。状态结束后隐藏并停止累计活动时间，保留本场记录。关闭自动模式后沿用之前的手动选择。默认关闭，依赖 SkyHanni 的本地选举信息。
@@ -94,7 +98,7 @@ OneConfig → 收益 → 仅在物品到账时刷新收益，默认关闭。开�
 
 ### Alpha 22 · 带行情选线
 
-输入 `/loranamt profit` 或 `/lmt profit`，也可以在 OneConfig → 常用 → 本次收益点击「生成收益链接」。按 T 打开聊天栏，点击「打开收益计算」或「复制链接」。只在客户端显示，打开网页时可能需要确认。
+输入 `/loranamt profit` 或 `/lmt profit`，也可以在 OneConfig → 常用页顶部的「快捷操作」点击「生成收益链接」。按 T 打开聊天栏，点击「打开收益计算」或「复制链接」。只在客户端显示，打开网页时可能需要确认。
 
 链接一次带入六种 Flawless 税前报价，按 LMT 当前即卖或挂单方式取价。网站自行扣税并比较 NPC 保底。可对应的税率会同步为常规或 Derpy 和 Flipper 等级。缺价会明确提示，空项由网站按 NPC 估值。链接是生成时的快照，需要最新行情时重新生成。即使 HUD 按 Fine 估价，链接也读取 Flawless 市场。
 
