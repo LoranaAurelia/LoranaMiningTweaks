@@ -580,9 +580,9 @@ public final class Settings extends Config {
   }
 
   // Shared by fresh profiles, the two preset buttons and one-time migration.
-  private static final int REACH_FILL = 0x1C53A4AB, REACH_EDGE = 0xC452A3AA;
-  private static final int GREEN_FILL = 0xE620FF69, GREEN_EDGE = 0xFFD0FFDE;
-  private static final int RED_FILL = 0xD9FF2945, RED_EDGE = 0xFFFFCDCF;
+  private static final int REACH_FILL = 0x40247A83, REACH_EDGE = 0xF12B929E;
+  private static final int GREEN_FILL = 0xF000C955, GREEN_EDGE = 0xFF72FFA1;
+  private static final int RED_FILL = 0xEBE61439, RED_EDGE = 0xFFFF8294;
   private static final float GREEN_BORDER = 6f, RED_BORDER = 5.5f;
 
   public record Style(int line, float width, int stroke, float border, int fill, int mode) {}
@@ -698,7 +698,20 @@ public final class Settings extends Config {
         if (!key.equals("profitLink")) tree.set(key, tree.remove(key));
       }
     }
-    if (reachStyleRevision >= 4) return;
+    if (reachStyleRevision >= 5) return;
+    if (reachStyleRevision < 4) migrateBeforeFour();
+    // Match each channel independently so a custom fill can keep its own
+    // colour while the untouched outline still receives the new preset.
+    reachFill = upgrade(reachFill, 0x1C53A4AB, REACH_FILL);
+    reachEdge = upgrade(reachEdge, 0xC452A3AA, REACH_EDGE);
+    greenFill = upgrade(greenFill, 0xE620FF69, GREEN_FILL);
+    greenEdge = upgrade(greenEdge, 0xFFD0FFDE, GREEN_EDGE);
+    redFill = upgrade(redFill, 0xD9FF2945, RED_FILL);
+    redEdge = upgrade(redEdge, 0xFFFFCDCF, RED_EDGE);
+    reachStyleRevision = 5;
+  }
+
+  private void migrateBeforeFour() {
     if (reachStyleRevision < 3) migrateLegacyModes();
     boolean oldDefault =
         reachEdge.getArgb() == 0x9970CED6
@@ -717,7 +730,6 @@ public final class Settings extends Config {
     redFill = upgrade(redFill, 0xA8FF354C, RED_FILL);
     if (greenBorder == 3f) greenBorder = GREEN_BORDER;
     if (redBorder == 2.75f) redBorder = RED_BORDER;
-    reachStyleRevision = 4;
   }
 
   private static PolyColor upgrade(PolyColor value, int previous, int next) {

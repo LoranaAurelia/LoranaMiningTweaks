@@ -369,22 +369,39 @@ public final class Probe implements ClientModInitializer {
                   check(tree.getProp(name) != null, "missing common switch " + name);
                 var cfg = Lmt.cfg;
                 check(
-                    cfg.reachStyleRevision == 4
-                        && cfg.reachFill.getArgb() == 0x1C53A4AB
-                        && cfg.reachEdge.getArgb() == 0xC452A3AA
-                        && cfg.greenFill.getArgb() == 0xE620FF69
-                        && cfg.redFill.getArgb() == 0xD9FF2945
-                        && cfg.greenEdge.getArgb() == 0xFFD0FFDE
-                        && cfg.redEdge.getArgb() == 0xFFFFCDCF
+                    cfg.reachStyleRevision == 5
+                        && cfg.reachFill.getArgb() == 0x40247A83
+                        && cfg.reachEdge.getArgb() == 0xF12B929E
+                        && cfg.greenFill.getArgb() == 0xF000C955
+                        && cfg.redFill.getArgb() == 0xEBE61439
+                        && cfg.greenEdge.getArgb() == 0xFF72FFA1
+                        && cfg.redEdge.getArgb() == 0xFFFF8294
                         && cfg.greenBorder == 6f
                         && cfg.redBorder == 5.5f,
                     "contrast preset migration");
+                cfg.reachFill = new org.polyfrost.compose.render.PolyColor(0x1C53A4AB, false, 1);
+                cfg.reachEdge = new org.polyfrost.compose.render.PolyColor(0xC452A3AA, false, 1);
+                cfg.greenFill = new org.polyfrost.compose.render.PolyColor(0xE620FF69, false, 1);
+                cfg.greenEdge = new org.polyfrost.compose.render.PolyColor(0xFFD0FFDE, false, 1);
+                cfg.redFill = new org.polyfrost.compose.render.PolyColor(0xD9FF2945, false, 1);
+                cfg.redEdge = new org.polyfrost.compose.render.PolyColor(0xFFFFCDCF, false, 1);
+                cfg.reachStyleRevision = 4;
+                cfg.onInitialized(tree);
+                check(
+                    cfg.reachFill.getArgb() == 0x40247A83
+                        && cfg.reachEdge.getArgb() == 0xF12B929E
+                        && cfg.greenFill.getArgb() == 0xF000C955
+                        && cfg.greenEdge.getArgb() == 0xFF72FFA1
+                        && cfg.redFill.getArgb() == 0xEBE61439
+                        && cfg.redEdge.getArgb() == 0xFFFF8294,
+                    "v4 palette upgrade");
+                trace("Six legacy palette channels upgraded");
                 var originalFill = cfg.reachFill;
                 var originalEdge = cfg.redEdge;
                 cfg.reachFill = cfg.greenLine;
                 cfg.redEdge = cfg.warpEdge;
                 cfg.greenBorder = 4.5f;
-                cfg.reachStyleRevision = 3;
+                cfg.reachStyleRevision = 4;
                 cfg.onInitialized(tree);
                 check(
                     cfg.reachFill == cfg.greenLine
