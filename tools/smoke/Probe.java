@@ -813,7 +813,7 @@ public final class Probe implements ClientModInitializer {
                             .anyMatch(
                                 t ->
                                     t.pos().asLong() == dugHint
-                                        && t.below()
+                                        && t.suggestion()
                                         && t.text().contains("空位")),
                     "lost useful empty hint");
                 trace("dug hint retained with world label after turning");
@@ -1190,7 +1190,7 @@ public final class Probe implements ClientModInitializer {
                     live.survey.samples.isEmpty()
                         && live.survey.checked == 36
                         && Waypoints.boxes >= 36
-                        && Waypoints.tags.stream().filter(t -> !t.below()).count() == 1
+                        && Waypoints.tags.stream().filter(t -> !t.suggestion()).count() == 1
                         && live.frame.lines().size() == 1,
                     "whole route or mismatched map");
                 trace(

@@ -37,8 +37,10 @@ final class Labels {
   record View(V camera, Matrix4f matrix, Live.Line warp) {}
 
   static void install() {
-    HudElementRegistry.addLast(
-        Identifier.fromNamespaceAndPath("loranamt", "route_labels"), (gui, delta) -> draw(gui));
+    HudElementRegistry.attachElementBefore(
+        net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR,
+        Identifier.fromNamespaceAndPath("loranamt", "route_labels"),
+        (gui, delta) -> draw(gui));
   }
 
   record Point(float x, float y) {}
@@ -126,6 +128,23 @@ final class Labels {
       stroke(gui, rim[i], rim[(i + 1) % 4], Math.max(.85f, 1.4f / scale), c, false);
   }
 
+  // LumenESP projection. Subtract in doubles before converting to camera-local
+  // floats. Never cache a projected point across frames or round it to a pixel.
+  static Point projectTag(
+      Matrix4f projection, org.joml.Vector4f clip, V eye, V anchor, int w, int h) {
+    projection.transform(
+        clip.set(
+            (float) (anchor.x() - eye.x()),
+            (float) (anchor.y() - eye.y()),
+            (float) (anchor.z() - eye.z()),
+            1));
+    if (!(clip.w > .05f
+        && Float.isFinite(clip.w)
+        && Math.abs(clip.x) <= clip.w
+        && Math.abs(clip.y) <= clip.w)) return null;
+    return new Point((1 + clip.x / clip.w) * .5f * w, (1 - clip.y / clip.w) * .5f * h);
+  }
+
   static void draw(GuiGraphicsExtractor gui) {
     FrameTimes.frame();
     var mc = Minecraft.getInstance();
@@ -137,22 +156,18 @@ final class Labels {
     var eye = camera.position();
     var origin = Live.v(eye);
     var matrix = camera.getViewRotationProjectionMatrix(new Matrix4f());
-    var v = new View(origin, matrix, null);
+
     int w = gui.guiWidth(), h = gui.guiHeight();
-    float scale = Math.max(1f, (float) mc.getWindow().getGuiScale());
-    // Draw the green segment last when the next move doubles back over it.
-    for (int index = lines.size() - 1; index >= 0; index--) {
-      var line = lines.get(index);
-      if (line.warp()) {
-        if (Lmt.zone == Ores.Zone.HOLLOWS) warpGuide(gui, new View(origin, matrix, line), w, h);
-        continue;
-      }
-    }
+    for (var line : lines)
+      if (line.warp() && Lmt.zone == Ores.Zone.HOLLOWS)
+        warpGuide(gui, new View(origin, matrix, line), w, h);
+    if (tags.isEmpty()) return;
+    var clip = new org.joml.Vector4f();
     for (int i = tags.size() - 1; i >= 0; i--) {
       var tag = tags.get(i);
       var anchor = tag.anchor();
-      var point = pixel(v, anchor.sub(origin), w, h);
-      if (point == null || point.x < 0 || point.x > w || point.y < 0 || point.y > h) continue;
+      var point = projectTag(matrix, clip, origin, anchor, w, h);
+      if (point == null) continue;
       if (!tag.through()
           && mc.level
                   .clip(
@@ -164,9 +179,16 @@ final class Labels {
                           mc.player))
                   .getType()
               != net.minecraft.world.phys.HitResult.Type.MISS) continue;
-      int width = mc.font.width(tag.text()), height = mc.font.lineHeight;
-      float x = Math.round((point.x - width * .5f) * scale) / scale;
-      float y = Math.round((point.y + (tag.below() ? 5 : -height - 5)) * scale) / scale;
+      var layout = TagText.layout(mc.font, tag.text());
+      int width = layout.width, height = mc.font.lineHeight;
+      int stack = 0;
+      if (tag.suggestion())
+        for (var other : tags)
+          if (!other.suggestion() && other.pos().equals(tag.pos())) {
+            stack = height + 6;
+            break;
+          }
+      float x = point.x - width * .5f, y = point.y - height - 2 - stack;
       float dx = Math.max(0, Math.abs(x + width * .5f - w * .5f) - width * .5f - 4);
       float dy = Math.max(0, Math.abs(y + height * .5f - h * .5f) - height * .5f - 2);
       float fade = .24f + .76f * Math.min(1f, (float) Math.hypot(dx, dy) / 12f);
@@ -177,7 +199,7 @@ final class Labels {
         pose.translate(x, y);
         gui.fill(-4, -2, width + 4, height + 2, (Math.round(206 * fade) << 24) | 0x101019);
         gui.fill(-4, -2, -3, height + 2, ink);
-        gui.text(mc.font, tag.text(), 0, 0, ink, false);
+        gui.text(mc.font, layout, 0, 0, ink, false);
       } finally {
         pose.popMatrix();
       }

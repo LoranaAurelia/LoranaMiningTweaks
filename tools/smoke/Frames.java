@@ -10,6 +10,24 @@ import net.minecraft.world.level.block.Blocks;
 // Same isolated singleplayer, camera and seeded load for the old and new JAR.
 final class Frames {
   static long last;
+  static Object previousGlyphs;
+  static int reused;
+
+  // Inspect the actual prepared label from the preceding HUD pass while panning.
+  static void pan(Minecraft mc, int step) throws Exception {
+    mc.player.setYRot((float) (12 * Math.sin(step * .05)));
+    mc.player.setXRot((float) (6 * Math.sin(step * .04)));
+    var field = TagText.class.getDeclaredField("last");
+    field.setAccessible(true);
+    for (var tag : Waypoints.tags) {
+      Object glyphs = field.get(TagText.layout(mc.font, tag.text()));
+      if (glyphs == null) continue;
+      if (previousGlyphs == glyphs) reused++;
+      previousGlyphs = glyphs;
+      break;
+    }
+  }
+
   static int count;
   static boolean recording;
   static long[] times = new long[64000];
@@ -125,6 +143,7 @@ final class Frames {
     }
     if (Boolean.getBoolean("lmt.dense")) dense(mc, phase, step);
     else if (step == 0) scene(mc, phase);
+    if (Boolean.getBoolean("lmt.pan")) pan(mc, step);
     if (step == 45) Probe.shot(mc);
     if (step == 90) {
       last = 0;
@@ -148,10 +167,14 @@ final class Frames {
               Arrays.stream(times, 0, count).filter(x -> x > 33000000).count()));
       if (phase == 3 && !Boolean.getBoolean("lmt.dense"))
         Probe.check(
-            Waypoints.tags.stream().filter(tag -> !tag.below()).count() == 1
+            Waypoints.tags.stream().filter(tag -> !tag.suggestion()).count() == 1
                 && Waypoints.boxes >= 36,
             "survey coverage");
       if (phase == (Boolean.getBoolean("lmt.old") ? 2 : 3)) {
+        if (Boolean.getBoolean("lmt.pan")) {
+          Probe.trace("Prepared label reuse during pan: " + reused);
+          Probe.check(reused > 0, "no prepared label reused");
+        }
         Probe.trace("PASS frames");
         mc.stop();
       }

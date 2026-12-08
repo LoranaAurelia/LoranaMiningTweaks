@@ -34,6 +34,10 @@ if bench and '--baseline16' in sys.argv:
 if bench and '--old' in sys.argv:jar=root/'build/libs/'/('loranamt-0.1.0-'+'alpha.'+'4+mc26.jar')
 print('universal',jar.name,flush=True)
 shutil.copyfile(jar,mods/jar.name)
+if '--extra-mod' in sys.argv:
+ extra=Path(sys.argv[sys.argv.index('--extra-mod')+1]).resolve(strict=True)
+ assert extra.suffix=='.jar' and not (mods/extra.name).exists()
+ shutil.copyfile(extra,mods/extra.name)
 cp=[Path(x) for x in (mc/'build/patch-classpath.txt').read_text('utf8').split(os.pathsep)]
 base=[f for f in cp if '.deps' not in f.parts and not f.name.startswith('minecraft-client')]
 client=cache/'fabric-loom'/game/'minecraft-client.jar' if game==lane else root/'.deps/patches'/(game+'.jar')
@@ -112,6 +116,7 @@ if '--gui2' in sys.argv:
 if bench:
  args.insert(0,'-Dlmt.frames=true')
  if '--old' in sys.argv:args.insert(0,'-Dlmt.old=true')
+ if '--pan' in sys.argv:args.insert(0,'-Dlmt.pan=true')
  if '--dense' in sys.argv:args.insert(0,'-Dlmt.dense=true')
  with (gameDir/'options.txt').open('a') as f:f.write('maxFps:240\nenableVsync:false\ninactivityFpsLimit:"minimized"\n')
 args[:0]=['-Djava.library.path='+str(natives),'-Dorg.lwjgl.librarypath='+str(natives)]

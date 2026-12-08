@@ -6,6 +6,8 @@
     "MiningTargetAccessor",
     "MiningStartMixin",
     "DigPacketMixin",
+    "TagFontMixin",
+    "TagGlyphMixin",
     "CommandTreeMixin"
   ],
   "injectors": {

@@ -10,11 +10,10 @@ import net.minecraft.world.phys.*;
 
 /** Route visualization is independent of mining visibility and of pad placement. */
 final class Waypoints {
-  record Tag(BlockPos pos, String text, int color, boolean through, boolean below) {
-    // Station text grows up from a fixed point above the top face. The suggestion
-    // grows down below its block, so the two can coexist even on the same cell.
+  record Tag(BlockPos pos, String text, int color, boolean through, boolean suggestion) {
+    // The bottom centre follows the block, independent of the text width.
     Planner.V anchor() {
-      return new Planner.V(pos.getX() + .5, pos.getY() + (below ? -.20 : 1.20), pos.getZ() + .5);
+      return new Planner.V(pos.getX() + .5, pos.getY() + 1.20, pos.getZ() + .5);
     }
   }
 

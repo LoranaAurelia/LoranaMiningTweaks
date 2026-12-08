@@ -648,8 +648,14 @@ public final class Replay {
       var tag = new Waypoints.Tag(pad, "M03", 0, true, false);
       var longer = new Waypoints.Tag(pad, "› M03 · 100m", 0, false, false);
       assert tag.anchor().equals(longer.anchor());
+      var proj = new org.joml.Matrix4f();
+      var scratch = new org.joml.Vector4f();
+      var p0 = Labels.projectTag(proj, scratch, new V(0, 0, 0), new V(0, 0, 0), 1000, 500);
+      var p1 = Labels.projectTag(proj, scratch, new V(.0005, 0, 0), new V(0, 0, 0), 1000, 500);
+      assert Math.abs(p0.x() - p1.x() - .25) < .001;
+      assert Labels.projectTag(proj, scratch, new V(0, 0, 0), new V(2, 0, 0), 1000, 500) == null;
       assert tag.anchor().equals(new V(3.5, 65.2, -6.5));
-      assert new Waypoints.Tag(pad, "hint", 0, true, true).anchor().equals(new V(3.5, 63.8, -6.5));
+      assert new Waypoints.Tag(pad, "hint", 0, true, true).anchor().equals(tag.anchor());
       V target = new V(.5 - i * .21, 1.5 - i * .16, -i - .5);
       V ndc = Overlay.project(m, target), near = Overlay.project(m, new V(0, 0, -.15));
       V projected =
