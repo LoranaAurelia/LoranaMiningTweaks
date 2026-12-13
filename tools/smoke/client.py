@@ -125,4 +125,6 @@ log=gameDir/'probe.log'
 print('exit',rc,log.read_text('utf8')[-700:] if log.exists() else 'no probe')
 output=(gameDir/'stdout.log').read_text('utf8',errors='replace')
 if backend=='vulkan' and 'Using graphics backend Vulkan' not in output:sys.exit('Vulkan was not active')
-if rc or not log.exists() or 'PASS ' not in log.read_text('utf8') or 'Game crashed!' in output:sys.exit(1)
+report=log.read_text('utf8') if log.exists() else ''
+complete='PASS frames' if bench else 'PASS real client config, buttons, native screen, Enter, 36 stations, world overlays and sessions'
+if rc or complete not in report or 'FAIL ' in report or 'Game crashed!' in output:sys.exit(1)

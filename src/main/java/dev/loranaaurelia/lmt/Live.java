@@ -119,6 +119,7 @@ final class Live {
   long lastWarp = NONE;
   long skip = NONE;
   final MiningIntent intent = new MiningIntent();
+  final WarpCue cue = new WarpCue();
   Aim focus;
   boolean exactContact;
   Object level;
@@ -270,6 +271,7 @@ final class Live {
   }
 
   void reset() {
+    cue.clear();
     packetTarget = null;
     startedOnPad = null;
     manualOrigin = null;
@@ -292,6 +294,7 @@ final class Live {
   }
 
   void select(Routes.Route r) {
+    cue.clear();
     startedOnPad = null;
     prepared = false;
     landCandidate = -1;
@@ -688,6 +691,7 @@ final class Live {
             : null;
     var wanted = Ores.selected(cfg);
     if (!wanted.equals(lastWanted) || lastGuide != cfg.guide) {
+      if (!wanted.equals(lastWanted)) cue.clear();
       // Drop both pending and published targets immediately. Old workers cannot publish
       // into the new filter because preview also checks snapshot identity.
       requested = null;
@@ -783,8 +787,11 @@ final class Live {
     if (surveyStatus == null) updateSetup(mc, cfg, eye, moved);
     lastWarp = NONE;
     String hint = "";
-    if (!wanted.isEmpty() && (guide || reachMarks)) {
-      if (dirty
+    // Only wake the geometry worker for a short confirmation window when both
+    // visual guides are disabled. Never use an old/partial plan as proof of depletion.
+    boolean confirming = cue.check(mc, cfg.warpReminder && !scanning && !awaitMining, Lmt.now());
+    if (!wanted.isEmpty() && (guide || reachMarks || confirming)) {
+      if (dirty || confirming
           || job != null
           || tick - lastCapture >= cadence(tick <= hotUntil)
           || g() != NONE && mc.level.getBlockState(BlockPos.of(g())).isAir()) {
@@ -907,6 +914,9 @@ final class Live {
           lines.add(new Line(null, movingLock.at(), cfg.green(), false));
         }
       } else {
+        if (confirming)
+          cue.inspect(mc, cfg, captureCount, result.visible().isEmpty(),
+              leg == null || anchor < 0 ? null : Waypoints.number(leg.to(), route.pads().size()));
         if (reachMarks) {
           var style = cfg.reach();
           for (long id : result.visible())

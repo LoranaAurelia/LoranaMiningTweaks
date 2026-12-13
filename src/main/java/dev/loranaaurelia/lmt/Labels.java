@@ -151,6 +151,7 @@ final class Labels {
     if (Lmt.zone == Ores.Zone.OFF || mc.level == null || mc.player == null) return;
     drawScene(gui, mc);
     var watch = PadWatch.current(mc.level);
+    Lmt.live.cue.draw(gui, mc);
     if (watch != null) watch.draw(gui, mc);
   }
 

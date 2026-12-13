@@ -155,6 +155,7 @@ final class Ledger {
   boolean legacyPositiveOnly;
   boolean signedAccounting;
   long elapsed;
+  final Pace pace = new Pace();
   long lastDropMillis, fallbackBridgedMillis;
   final Map<String, Long> overlapBase = new LinkedHashMap<>();
   transient long fallbackAt = -1, fallbackElapsed;
@@ -184,6 +185,7 @@ final class Ledger {
   // Restore time clipped by auto-pause when another nearby batch confirms activity.
   void fallback(long now, int seconds) {
     if (paused) return;
+    pace.start(elapsed);
     advance(now, seconds);
     if (fallbackAt >= 0 && now >= fallbackAt && now - fallbackAt <= 30000) {
       long gap = Math.max(0, now - fallbackAt - (elapsed - fallbackElapsed));
@@ -206,9 +208,13 @@ final class Ledger {
   // even if a stalled frame or the next attack arrives much later.
   void activity(long now, int seconds) {
     if (paused) return;
+    pace.start(elapsed);
     advance(now, seconds);
     fallbackAt = -1;
-    lastActivity = accounted = now;
+    // Delayed confirmation of a predicted break may predate the last sample.
+    // Do not restart idle detection or charge an already accounted interval twice.
+    lastActivity = Math.max(lastActivity, now);
+    accounted = Math.max(accounted, now);
   }
 
   void advance(long now, int seconds) {
@@ -216,7 +222,10 @@ final class Ledger {
     long end = seconds > 0 ? Math.min(now, lastActivity + seconds * 1000L) : now;
     time(Math.max(0, end - accounted));
     accounted = now;
-    if (idle(now, seconds)) lastActivity = accounted = -1;
+    if (idle(now, seconds)) {
+      lastActivity = accounted = -1;
+      pace.cut();
+    }
   }
 
   boolean idle(long now, int seconds) {
@@ -224,6 +233,7 @@ final class Ledger {
   }
 
   void detach() {
+    pace.cut();
     fallbackAt = -1;
     recent.clear();
     lastActivity = accounted = -1;

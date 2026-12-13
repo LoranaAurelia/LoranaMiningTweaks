@@ -13,5 +13,6 @@ abstract class PadUpdateMixin {
   @Inject(method = "setServerVerifiedBlockState", at = @At("HEAD"))
   private void lmt$verified(BlockPos pos, BlockState state, int flags, CallbackInfo ci) {
     PadWatch.verified((ClientLevel) (Object) this, pos, state);
+    dev.loranaaurelia.lmt.LocalMining.verified((ClientLevel) (Object) this, pos, state);
   }
 }

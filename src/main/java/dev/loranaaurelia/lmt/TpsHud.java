@@ -23,11 +23,16 @@ public final class TpsHud extends Hud {
   }
 
   public kotlin.Pair<Float, Float> defaultPosition() {
-    return new kotlin.Pair<>(
-        Math.max(
-            0f,
-            net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScaledWidth() - 112f),
-        10f);
+    return rightCorner(this, 10f, 69f);
+  }
+
+  // OneConfig captures defaults on its own reference canvas before the
+  // first frame. A Minecraft pixel coordinate here can anchor to the center.
+  static kotlin.Pair<Float, Float> rightCorner(Hud hud, float top, float bottom) {
+    float x = Math.max(0f, HudManager.guiScreenWidth - hud.getScaledWidth() - 10f);
+    boolean narrow = net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScaledWidth() < 368;
+    float y = narrow ? HudManager.guiScreenHeight - hud.getScaledHeight() - bottom : top;
+    return new kotlin.Pair<>(x, y);
   }
 
   public boolean shouldShow() {

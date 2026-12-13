@@ -21,5 +21,8 @@ abstract class DigPacketMixin {
       CallbackInfo ci) {
     if (packet instanceof ServerboundPlayerActionPacket dig)
       LocalMining.outgoing((Connection) (Object) this, dig);
+    else if (packet
+        instanceof net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket slot)
+      LocalMining.hotbar((Connection) (Object) this, slot.getSlot());
   }
 }

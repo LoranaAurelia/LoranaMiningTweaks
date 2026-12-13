@@ -142,6 +142,7 @@ public final class Lmt implements ClientModInitializer {
     cfg = new Settings();
     HudManager.register(new IncomeHud(), library.configId);
     HudManager.register(new TpsHud(), library.configId);
+    HudManager.register(new PaceHud(), library.configId);
     Overlay.install(live);
     Commands.install();
     try {
@@ -214,6 +215,7 @@ public final class Lmt implements ClientModInitializer {
             }
             long baseOre = ledger.elapsed, baseFiesta = ledger.fiestaElapsed;
             if (!ledger.paused) {
+              ledger.pace.merge(loading.pace, baseOre);
               ledger.elapsed += loading.elapsed;
               ledger.fiestaElapsed += loading.fiestaElapsed;
               ledger.trackFiesta = cfg.fiestaEnabled();
@@ -458,8 +460,8 @@ public final class Lmt implements ClientModInitializer {
       if (active) refresh();
     }
     if (zone == Ores.Zone.OFF) return;
+    if (active || cfg.warpReminder) local.tick(client, now());
     if (active) {
-      local.tick(client, now());
       if (ticks % 5 == 0) refresh();
       if (ticks % 200 == 0) save();
     }
@@ -477,6 +479,7 @@ public final class Lmt implements ClientModInitializer {
       case "pause", "resume" -> {
         ledger.advance(now(), cfg.idleSeconds);
         ledger.paused = action.equals("pause");
+        epoch++;
         ledger.detach();
         mining.clear();
         local.clear();
@@ -485,10 +488,12 @@ public final class Lmt implements ClientModInitializer {
       case "reset" -> {
         long token = epoch;
         confirm(
-            "清空本次收益？",
-            "所有矿种和计时归零，可撤销最近一次清零。",
+            "清空本次收益与挖矿统计？",
+            "所有矿种、破坏数、BPS、换站数据与计时归零，可撤销最近一次清零。",
             () -> {
               if (token != epoch) return;
+              ledger.advance(now(), cfg.idleSeconds);
+              ledger.detach();
               oldLedger = ledger;
               ledger = new Ledger();
               pending.clear();
@@ -502,7 +507,7 @@ public final class Lmt implements ClientModInitializer {
       }
       case "undo" -> {
         check(oldLedger != null, "没有可撤销的清零");
-        check(ledger.items.isEmpty() && ledger.fiestaItems.isEmpty(), "新账已有产出，先导出以免丢失");
+        check(ledger.items.isEmpty() && ledger.fiestaItems.isEmpty() && ledger.pace.blocks == 0, "新账已有产出，先导出以免丢失");
         mining.clear();
         local.clear();
         ledger = oldLedger;
@@ -516,6 +521,12 @@ public final class Lmt implements ClientModInitializer {
       case "export" -> {
         refresh();
         var outJson = JSON.toJsonTree(ledger).getAsJsonObject();
+        var pace = outJson.getAsJsonObject("pace");
+        pace.addProperty("activeMillis", ledger.pace.activeMillis(ledger.elapsed));
+        if (Double.isFinite(ledger.pace.bps(ledger.elapsed)))
+          pace.addProperty("blocksPerSecond", ledger.pace.bps(ledger.elapsed));
+        if (ledger.pace.warpCount > 0)
+          pace.addProperty("averageWarpMillis", ledger.pace.meanWarpMillis());
         outJson.add("tax", JSON.toJsonTree(tax));
         outJson.addProperty("sellMode", cfg.sellMode == 1 ? "SELL_OFFER" : "INSTANT_SELL");
         outJson.addProperty(
@@ -771,7 +782,7 @@ public final class Lmt implements ClientModInitializer {
       case "profit" -> MarketLink.show();
       case "help" ->
           tell(
-              "用 Tab 选择子命令。短码 [self/melody/sct/waypointer] 下载 · survey 切换全线勘察 · reset 清零收益 · profit"
+              "用 Tab 选择子命令。短码 [self/melody/sct/waypointer] 下载 · survey 切换全线勘察 · reset 清零收益与效率统计 · profit"
                   + " 带行情选线 · config 设置 · debug 状态。/lmt "
                   + Commands.alias);
       case "finish" -> {

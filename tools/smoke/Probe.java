@@ -64,6 +64,32 @@ public final class Probe implements ClientModInitializer {
   }
 
   long idleStart, idleSolves, expectedGreen;
+  long beforeBlocks, beforeSpread, beforeTrips;
+  int beforeCues, beforeChimes;
+
+  private static void modDig(Minecraft mc, BlockPos p) {
+    // Simulate a packet observation without sending a packet or using the attack key.
+    var packet = new net.minecraft.network.protocol.game.ServerboundPlayerActionPacket(
+        net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
+        p, net.minecraft.core.Direction.UP);
+    LocalMining.outgoing(mc.getConnection().getConnection(), packet);
+  }
+
+  private static void observeVoid(Minecraft mc) {
+    var inv = mc.player.getInventory();
+    var saved = inv.getItem(8);
+    try {
+      var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+      var tag = new net.minecraft.nbt.CompoundTag();
+      tag.putString("id", "ASPECT_OF_THE_VOID");
+      sword.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+          net.minecraft.world.item.component.CustomData.of(tag));
+      inv.setItem(8, sword);
+      LocalMining.hotbar(mc.getConnection().getConnection(), 8);
+    } finally {
+      inv.setItem(8, saved);
+    }
+  }
 
   // The probe lives only in the disposable test instance. Production always
   // consumes the actual SkyHanni location without any override switch.
@@ -440,6 +466,8 @@ public final class Probe implements ClientModInitializer {
                 check(
                     HudManager.instances().stream().anyMatch(h -> h instanceof TpsHud),
                     "TPS HUD registration");
+                check(HudManager.instances().stream().anyMatch(h -> h instanceof PaceHud),
+                    "Pace HUD registration");
                 trace("Profit shortcut first");
                 ((Runnable) tree.get("profitLink").getMetadata("runnable")).run();
                 check("profit".equals(Lmt.commands.poll()), "profit link button");
@@ -1028,11 +1056,39 @@ public final class Probe implements ClientModInitializer {
               }
               if (worldTicks == 147) {
                 trace("mixed offer NPC row screenshot");
+                for (var hud : HudManager.instances()) {
+                  if (!(hud instanceof TpsHud || hud instanceof PaceHud || hud instanceof IncomeHud))
+                    continue;
+                  trace(hud.getClass().getSimpleName() + " x=" + hud.getX() + " y=" + hud.getY()
+                      + " size=" + hud.getScaledWidth() + "x" + hud.getScaledHeight()
+                      + " canvas=" + HudManager.guiScreenWidth + "x" + HudManager.guiScreenHeight);
+                }
                 shot(mc);
               }
               if (worldTicks == 140) {
-                Lmt.local.aim(ruby, mc.level.getBlockState(ruby).getBlock(), Lmt.now() - 200);
+                var pace = Lmt.ledger.pace;
+                beforeBlocks = pace.blocks;
+                beforeSpread = pace.spreadBlocks;
+                beforeTrips = pace.warpCount;
+                beforeCues = live.cue.notices;
+                beforeChimes = live.cue.tones;
+                var original = mc.level.getBlockState(ruby);
+                modDig(mc, ruby);
                 mc.level.setBlock(ruby, Blocks.AIR.defaultBlockState(), 3, 512);
+                Lmt.local.tick(mc, Lmt.now());
+                mc.level.setBlock(ruby, original, 3, 512);
+                Lmt.local.tick(mc, Lmt.now());
+                check(pace.blocks == beforeBlocks, "client prediction rollback counted");
+                var spread = ruby.above();
+                mc.level.setBlock(spread, mc.level.getBlockState(ruby), 3, 512);
+                modDig(mc, ruby);
+                modDig(mc, ruby);
+                mc.level.setServerVerifiedBlockState(spread, Blocks.AIR.defaultBlockState(), 19);
+                mc.level.setServerVerifiedBlockState(ruby, Blocks.AIR.defaultBlockState(), 19);
+                mc.level.setServerVerifiedBlockState(ruby, Blocks.AIR.defaultBlockState(), 19);
+                check(pace.blocks == beforeBlocks + 2 && pace.spreadBlocks == beforeSpread + 1,
+                    "mod dig and reversed spread " + pace.blocks + " / " + pace.spreadBlocks);
+                observeVoid(mc);
                 mc.level.setBlock(amber, Blocks.AIR.defaultBlockState(), 3, 512);
               }
               if (worldTicks == 151) {
@@ -1040,6 +1096,20 @@ public final class Probe implements ClientModInitializer {
                 check(
                     Survey.padColor(Corridors.state(mc, nextPad)) == 0xff42ef75,
                     "approach blockage affected green pad");
+                check(Lmt.ledger.pace.blocks == beforeBlocks + 2, "double block count");
+                check(live.cue.notices == beforeCues + 1 && live.cue.tones == beforeChimes + 1,
+                    "warp cue was not delivered once " + live.cue.notices + " / " + live.cue.tones);
+                var resumePos = ruby.below();
+                var resumeState = mc.level.getBlockState(resumePos);
+                mc.level.setBlock(resumePos, net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .getValue(net.minecraft.resources.Identifier.withDefaultNamespace("red_stained_glass"))
+                    .defaultBlockState(), 3, 512);
+                modDig(mc, resumePos);
+                modDig(mc, resumePos);
+                check(Lmt.ledger.pace.warpCount == beforeTrips + 1 && Lmt.ledger.pace.lastWarpMillis > 0,
+                    "AOTV timing or repeated START");
+                mc.level.setBlock(resumePos, resumeState, 3, 512);
+                trace("pace HUD, packet-only dig, Spread, short AOTV and one-shot warp cue passed");
                 trace("world break clock passed");
                 inventory(mc);
                 trace("empty " + live.frame.status() + " target=" + live.lastWarp);
@@ -1235,15 +1305,20 @@ public final class Probe implements ClientModInitializer {
                         && live.frame.lines().size() == 1,
                     "hidden red glass leaked or lost plan");
                 shot(mc);
-                mc.level.setBlock(
-                    new BlockPos(100, 161, 102), Blocks.AIR.defaultBlockState(), 3, 512);
+                var front = new BlockPos(100, 161, 102);
+                beforeCues = live.cue.notices;
+                beforeBlocks = Lmt.ledger.pace.blocks;
+                modDig(mc, front);
+                mc.level.setServerVerifiedBlockState(front, Blocks.AIR.defaultBlockState(), 19);
+                check(Lmt.ledger.pace.blocks == beforeBlocks + 1, "fresh packet-only break");
               }
               if (worldTicks == 333) {
                 check(
                     live.g() == new BlockPos(100, 161, 103).asLong()
                         && live.frame.marks().size() == 1,
                     "hidden target was not promoted");
-                trace("glass occlusion and promotion passed");
+                check(live.cue.notices == beforeCues, "warp cue ignored exposed rear gem");
+                trace("glass occlusion, promotion and no premature warp cue passed");
                 live.select(Lmt.library.load("ZHYQ65", "self"));
                 Lmt.run("survey on");
               }
@@ -1330,7 +1405,9 @@ public final class Probe implements ClientModInitializer {
                     Screens.get() instanceof net.minecraft.client.gui.screens.ConfirmScreen,
                     "reset confirmation");
                 check(!Lmt.ledger.totals.isEmpty(), "cleared before confirmation");
+                long priorBlocks = Lmt.ledger.pace.blocks;
                 confirmReset(mc);
+                check(Lmt.ledger.pace.blocks == 0 && Lmt.ledger.pace.warpCount == 0, "pace after reset");
                 check(
                     Lmt.ledger.totals.isEmpty() && Lmt.ledger.elapsed == 0 && live.route != null,
                     "reset scope");
@@ -1338,6 +1415,7 @@ public final class Probe implements ClientModInitializer {
                 check(!Lmt.ledger.totals.isEmpty() && Lmt.ledger.elapsed > 0, "reset undo");
                 Lmt.refresh();
                 Lmt.save();
+                check(Lmt.ledger.pace.blocks == priorBlocks, "pace undo");
                 trace("alias reset confirmation and undo passed");
 
                 var pair = List.of(new Routes.Pad(100, 170, 100), new Routes.Pad(103, 170, 100));
@@ -1584,7 +1662,7 @@ public final class Probe implements ClientModInitializer {
                     IncomeHud.footer.startsWith("Idle")
                         && Lmt.ledger.elapsed > firstElapsed
                         && Lmt.ledger.elapsed <= firstElapsed + 1000,
-                    "did not enter idle");
+                    "did not enter idle " + IncomeHud.footer + " elapsed delta=" + (Lmt.ledger.elapsed - firstElapsed));
                 firstElapsed = Lmt.ledger.elapsed;
                 LocalMining.attack(BlockPos.of(live.g()));
                 Lmt.refresh();
@@ -1753,6 +1831,28 @@ public final class Probe implements ClientModInitializer {
                 trace(
                     "Full margin handoff, transient rejection, confirmed pad loss and repair"
                         + " passed");
+                live.select(null);
+                Lmt.cfg.trackIncome = false;
+                Lmt.cfg.setup = Lmt.cfg.guide = Lmt.cfg.reach = Lmt.cfg.warpChime = false;
+                Lmt.cfg.selectOres("none");
+                Lmt.cfg.mineTopaz = true;
+                beforeCues = live.cue.notices;
+                beforeChimes = live.cue.tones;
+                beforeBlocks = Lmt.ledger.pace.blocks;
+              }
+              if (worldTicks == 809) {
+                var last = new BlockPos(100, 161, 102);
+                var glass = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .getValue(net.minecraft.resources.Identifier.withDefaultNamespace("yellow_stained_glass"))
+                    .defaultBlockState();
+                mc.level.setBlock(last, glass, 3, 512);
+                modDig(mc, last);
+                mc.level.setServerVerifiedBlockState(last, Blocks.AIR.defaultBlockState(), 19);
+              }
+              if (worldTicks == 823) {
+                check(live.cue.notices == beforeCues + 1 && live.cue.tones == beforeChimes
+                    && Lmt.ledger.pace.blocks == beforeBlocks, "standalone muted cue");
+                trace("Standalone muted warp cue with guide, route and tracking off passed");
                 trace(
                     "PASS real client config, buttons, native screen, Enter, 36 stations, world"
                         + " overlays and sessions");

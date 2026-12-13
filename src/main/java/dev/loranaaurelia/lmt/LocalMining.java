@@ -4,12 +4,16 @@ import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.regex.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.*;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** Read-only client observations. No external event bus or synthetic game input. */
 public final class LocalMining {
@@ -184,10 +188,12 @@ public final class LocalMining {
                 .STOP_DESTROY_BLOCK) return;
     var mc = Minecraft.getInstance();
     var pos = packet.getPos().immutable();
+    long token = Lmt.epoch;
     Runnable read =
         () -> {
           var listener = mc.getConnection();
-          if (listener != null
+          if (token == Lmt.epoch
+              && listener != null
               && listener.getConnection() == connection
               && mc.level != null
               && Lmt.level == mc.level
@@ -222,14 +228,119 @@ public final class LocalMining {
     if (!mc.isSameThread()
         || mc.player == null
         || mc.level == null
-        || !Lmt.collecting()
-        || Lmt.level != mc.level
-        || Lmt.session == null
-        || Lmt.ledger.paused) return;
+        || !observing()
+        || Lmt.level != mc.level) return;
     Lmt.local.observeTarget(mc, p, Lmt.now());
   }
 
-  private record Watch(Block block, long last) {}
+  // A client-side prediction may briefly hide an ore that the server restores.
+  // Explicit server changes bypass the grace period, even on the first tick.
+  private static final int LOCAL_GRACE_MS = 160;
+
+  private record Watch(Block block, long last, Vec3 player, long missingSince) {}
+
+  private final BreakBurst burst = new BreakBurst();
+  private CustomData held;
+  private boolean heldVoid;
+
+  private static boolean recording() {
+    return Lmt.collecting() && Lmt.session != null && !Lmt.ledger.paused;
+  }
+
+  private static boolean observing() {
+    return Lmt.cfg != null
+        && Lmt.cfg.enabled
+        && Lmt.zone != Ores.Zone.OFF
+        && (recording() || Lmt.cfg.warpReminder);
+  }
+
+  static boolean voidItem(CustomData data) {
+    return data != null
+        && "ASPECT_OF_THE_VOID".equalsIgnoreCase(data.copyTag().getStringOr("id", ""));
+  }
+
+  private boolean holdingVoid(Minecraft mc) {
+    var data = mc.player.getMainHandItem().get(DataComponents.CUSTOM_DATA);
+    if (data != held) {
+      held = data;
+      heldVoid = voidItem(data);
+    }
+    return heldVoid;
+  }
+
+  // A short hotbar swap can be over before the next game tick.
+  public static void hotbar(net.minecraft.network.Connection wire, int slot) {
+    if (slot < 0 || slot > 8) return;
+    var mc = Minecraft.getInstance();
+    long token = Lmt.epoch;
+    Runnable sample =
+        () -> {
+          if (token != Lmt.epoch
+              || !recording()
+              || mc.player == null
+              || mc.level != Lmt.level
+              || mc.getConnection() == null
+              || mc.getConnection().getConnection() != wire) return;
+          if (voidItem(mc.player.getInventory().getItem(slot).get(DataComponents.CUSTOM_DATA)))
+            Lmt.ledger.pace.selectedVoid(Lmt.now());
+        };
+    if (mc.isSameThread()) sample.run();
+    else mc.execute(sample);
+  }
+
+  // Runs before the client replaces the original block for both individual and
+  // section updates. Unwatched neighbors are evidence only for an anchored burst.
+  public static void verified(ClientLevel level, BlockPos p, BlockState state) {
+    if (level != Lmt.level || !observing()) return;
+    var mc = Minecraft.getInstance();
+    if (!mc.isSameThread() || mc.level != level || mc.player == null) return;
+    var local = Lmt.local;
+    if (!state.isAir() && !state.is(Blocks.BEDROCK) && !state.is(Blocks.POLISHED_DIORITE)) return;
+    long now = Lmt.now();
+    if (local.watch.isEmpty() && (!recording() || !local.burst.recent(now))) return;
+    if (!Live.chunkLoaded(mc, p)) return;
+    Watch target = local.watch.get(p);
+    if (target != null && now - target.last > 1500) {
+      local.watch.remove(p);
+      target = null;
+    }
+    Block old = target == null ? level.getBlockState(p).getBlock() : target.block;
+    if (old == state.getBlock() || old == Blocks.AIR || old == Blocks.BEDROCK) return;
+    if (target != null) local.watch.remove(p);
+    local.removed(mc, p, old, target, now);
+  }
+
+  private void removed(Minecraft mc, BlockPos pos, Block old, Watch target, long now) {
+    String ore = Lmt.live.ore(mc, pos, old);
+    if (ore.isEmpty()) return;
+    boolean track = recording();
+    var tally =
+        track
+            ? burst.removed(
+                new BreakBurst.Point(pos.getX(), pos.getY(), pos.getZ()),
+                Ores.metal(ore.toUpperCase(Locale.ROOT)),
+                target != null,
+                now)
+            : null;
+    if (target != null
+        && (!track || tally.direct())
+        && Lmt.cfg.warpReminder
+        && Lmt.live.lastWanted.contains(ore)
+        && !Lmt.live.preparing(Lmt.cfg)
+        && target.player.distanceToSqr(mc.player.position()) <= .36) {
+      Lmt.live.cue.mined(target.player, now, Lmt.live.captureCount);
+    }
+    if (tally == null) return;
+    if (tally.direct()) {
+      // Credit the first disappearance, not the time spent waiting out a possible rollback.
+      long at = target.missingSince >= 0 ? target.missingSince : now;
+      Lmt.ledger.activity(at, Lmt.cfg.idleSeconds);
+      Lmt.ledger.pace.broken(at, holdingVoid(mc));
+      Lmt.mining.merge(ore.toUpperCase(Locale.ROOT), at, Math::max);
+    }
+    // Extra cells do not start the stopwatch again or move the warp boundary.
+    Lmt.ledger.pace.linked(tally.extra());
+  }
 
   private final Map<BlockPos, Watch> watch = new HashMap<>();
   private Map<String, Long> previous;
@@ -240,29 +351,41 @@ public final class LocalMining {
   void clear() {
     nextRough = false;
     watch.clear();
+    burst.clear();
+    held = null;
+    heldVoid = false;
+    Lmt.live.cue.clear();
     previous = null;
     Arrays.fill(tags, null);
     Arrays.fill(ids, null);
   }
 
   void aim(BlockPos p, Block block, long now) {
-    Lmt.ledger.activity(now, Lmt.cfg.idleSeconds);
-    watch.put(p.immutable(), new Watch(block, now));
+    if (recording()) {
+      Lmt.ledger.activity(now, Lmt.cfg.idleSeconds);
+      Lmt.ledger.pace.beginDig(now);
+    }
+    watch.put(p.immutable(), new Watch(block, now, Minecraft.getInstance().player.position(), -1));
   }
 
   void observeTarget(Minecraft mc, BlockPos p, long now) {
-    if (p == null || !Live.chunkLoaded(mc, p)) return;
+    if (p == null || holdingVoid(mc) || !Live.chunkLoaded(mc, p)) return;
     var block = mc.level.getBlockState(p).getBlock();
     String ore = Lmt.live.ore(mc, p, block);
     if (ore.isEmpty()) return;
-    Lmt.mining.put(ore.toUpperCase(Locale.ROOT), now);
+    if (recording()) Lmt.mining.put(ore.toUpperCase(Locale.ROOT), now);
     aim(p, block, now);
   }
 
   void tick(Minecraft mc, long now) {
-    if (Lmt.ledger.paused) {
+    if (!observing()) {
       clear();
       return;
+    }
+    boolean active = recording();
+    if (active) {
+      Lmt.ledger.advance(now, Lmt.cfg.idleSeconds);
+      if (holdingVoid(mc)) Lmt.ledger.pace.selectedVoid(now);
     }
     var it = watch.entrySet().iterator();
     while (it.hasNext()) {
@@ -272,12 +395,21 @@ public final class LocalMining {
         it.remove();
         continue;
       }
-      if (mc.level.getBlockState(e.getKey()).getBlock() != v.block) {
+      var state = mc.level.getBlockState(e.getKey());
+      if (state.getBlock() == v.block) {
+        if (v.missingSince >= 0) e.setValue(new Watch(v.block, v.last, v.player, -1));
+        continue;
+      }
+      if (!state.isAir() && !state.is(Blocks.BEDROCK) && !state.is(Blocks.POLISHED_DIORITE)) {
+        it.remove();
+        continue;
+      }
+      // Fallback for block changes that bypass setServerVerifiedBlockState.
+      if (v.missingSince < 0) e.setValue(new Watch(v.block, v.last, v.player, now));
+      else if (now - v.missingSince >= LOCAL_GRACE_MS) {
         var pos = e.getKey();
         it.remove();
-        Lmt.ledger.activity(now, Lmt.cfg.idleSeconds);
-        String ore = Lmt.live.ore(mc, pos, v.block);
-        if (!ore.isEmpty()) Lmt.mining.put(ore.toUpperCase(Locale.ROOT), now);
+        removed(mc, pos, v.block, v, now);
       }
     }
     // Use the actual breaking position even after the player starts turning.
@@ -289,6 +421,7 @@ public final class LocalMining {
         && mc.hitResult instanceof BlockHitResult h
         && h.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) p = h.getBlockPos();
     observeTarget(mc, p, now);
+    if (!active) return;
     boolean fiesta = Lmt.cfg.fiestaEnabled();
     int mode = Lmt.cfg.dropSource + (fiesta ? 4 : 0);
     // Keep ordinary inventory deltas across a mayor change. Only establish a
@@ -297,7 +430,6 @@ public final class LocalMining {
     boolean changed = mode != inventoryMode;
     if (inventoryMode < 0 || inventoryMode % 4 != mode % 4) previous = null;
     inventoryMode = mode;
-    Lmt.ledger.advance(now, Lmt.cfg.idleSeconds);
     Lmt.ledger.trackFiesta = fiesta;
     if (((Lmt.cfg.dropSource == 0 || Lmt.cfg.dropSource == 3) && !fiesta)
         || Screens.get() != null) {

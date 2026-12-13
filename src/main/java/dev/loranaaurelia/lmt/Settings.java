@@ -29,7 +29,7 @@ public final class Settings extends Config {
 
   @Switch(
       title = "记录挖矿收益",
-      description = "关闭后停止计时、入账和收益显示。重新开启不补算关闭期间。",
+      description = "关闭后暂停收益与效率记录及两块 HUD。单独隐藏任一 HUD 不影响计时。",
       category = "常用",
       subcategory = "本次收益")
   public boolean trackIncome = true;
@@ -159,9 +159,30 @@ public final class Settings extends Config {
       subcategory = "本次收益")
   public boolean tpsHud = true;
 
+  @Switch(
+      title = "挖矿效率 HUD",
+      description = "BPS 和累计破坏数含连锁。Warp 为上次换站，Avg 为本次平均。与收益同步暂停和清零，可独立拖动。",
+      category = "常用",
+      subcategory = "本次收益")
+  public boolean paceHud = true;
+
+  @Switch(
+      title = "清矿换站提醒",
+      description = "当前选中的可挖矿物清完时，在准星下方短暂显示 WARP。无需加载路线。",
+      category = "常用",
+      subcategory = "挖掘")
+  public boolean warpReminder = true;
+
+  @Switch(
+      title = "换站提示音",
+      description = "清矿提醒时播放一次本地铃声。关闭后仍保留文字。",
+      category = "常用",
+      subcategory = "挖掘")
+  public boolean warpChime = true;
+
   @Button(
-      title = "清空本次收益统计",
-      description = "确认后清空数量、金额和计时。保留路线和设置。",
+      title = "清空收益与挖矿统计",
+      description = "同时清空收益、破坏数、换站耗时和计时。保留路线和设置。",
       text = "清零",
       category = "常用",
       subcategory = "快捷操作")
